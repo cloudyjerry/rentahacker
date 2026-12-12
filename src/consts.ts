@@ -3,4 +3,4 @@
 
 export const SITE_TITLE = 'RentAHacker';
 export const SITE_DESCRIPTION =
-	'Notes, experiments, and ideas from RentAHacker.com while we explore what to build next.';
+	'On-demand ethical hacking for vibe-coded apps and AI agents. Fast security audits, prompt-injection red-teaming, and practical field notes.';

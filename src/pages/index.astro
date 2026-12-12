@@ -1,5 +1,6 @@
 ---
 import { getCollection } from 'astro:content';
+import AuditForm from '../components/AuditForm.astro';
 import BaseHead from '../components/BaseHead.astro';
 import Footer from '../components/Footer.astro';
 import FormattedDate from '../components/FormattedDate.astro';
@@ -8,42 +9,360 @@ import { SITE_DESCRIPTION, SITE_TITLE } from '../consts';
 
 const posts = (await getCollection('blog'))
 	.sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf())
-	.slice(0, 5);
+	.slice(0, 3);
 ---
 
 <!doctype html>
 <html lang="en">
 	<head>
-		<BaseHead title={SITE_TITLE} description={SITE_DESCRIPTION} />
+		<BaseHead
+			title={`${SITE_TITLE} — On-Demand Security Audits & AI Red-Teaming`}
+			description={SITE_DESCRIPTION}
+		/>
+		<style>
+			.hero {
+				padding: 2.5rem 0 3.5rem;
+				border-bottom: 1px solid var(--border);
+			}
+			.hero h1 {
+				max-width: 18ch;
+				margin-top: 1.1rem;
+			}
+			.hero-accent {
+				color: var(--accent);
+			}
+			.hero-lead {
+				max-width: 60ch;
+				font-size: 1.15rem;
+				margin: 1rem 0 1.75rem;
+			}
+			.hero-actions {
+				display: flex;
+				flex-wrap: wrap;
+				gap: 0.85rem;
+			}
+			.hero-proof {
+				display: flex;
+				flex-wrap: wrap;
+				gap: 1.5rem;
+				margin-top: 2.25rem;
+				padding-top: 1.5rem;
+				border-top: 1px dashed var(--border);
+				font-family: var(--font-mono);
+				font-size: 0.8rem;
+				color: var(--text-subtle);
+			}
+			.hero-proof strong {
+				color: var(--text);
+			}
+			section {
+				padding: 3.5rem 0;
+				border-bottom: 1px solid var(--border);
+			}
+			section:last-of-type {
+				border-bottom: 0;
+				padding-bottom: 1rem;
+			}
+			.section-head {
+				max-width: 680px;
+				margin-bottom: 2rem;
+			}
+			.section-label {
+				font-family: var(--font-mono);
+				font-size: 0.78rem;
+				text-transform: uppercase;
+				letter-spacing: 0.08em;
+				color: var(--accent);
+				display: block;
+				margin-bottom: 0.5rem;
+			}
+			.service-grid {
+				display: grid;
+				grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+				gap: 1.25rem;
+			}
+			.card {
+				display: flex;
+				flex-direction: column;
+				padding: 1.6rem;
+				border-radius: var(--radius);
+				background: var(--bg-card);
+				border: 1px solid var(--border);
+			}
+			.card.featured {
+				border-color: rgba(46, 229, 157, 0.4);
+				background: linear-gradient(180deg, rgba(46, 229, 157, 0.06), var(--bg-card) 45%);
+			}
+			.card-tag {
+				font-family: var(--font-mono);
+				font-size: 0.74rem;
+				text-transform: uppercase;
+				letter-spacing: 0.06em;
+				color: var(--warn);
+				background: var(--warn-soft);
+				align-self: flex-start;
+				padding: 0.2rem 0.55rem;
+				border-radius: 999px;
+				margin-bottom: 0.9rem;
+			}
+			.card.featured .card-tag {
+				color: var(--accent);
+				background: var(--accent-soft);
+			}
+			.card h3 {
+				margin-bottom: 0.5rem;
+			}
+			.card ul {
+				padding-left: 1.15rem;
+				margin: 0.75rem 0 1.25rem;
+				color: var(--text-muted);
+				font-size: 0.94rem;
+				flex-grow: 1;
+			}
+			.card li {
+				margin-bottom: 0.45rem;
+			}
+			.card-foot {
+				padding-top: 0.9rem;
+				border-top: 1px solid var(--border);
+				font-family: var(--font-mono);
+				font-size: 0.8rem;
+				color: var(--text-subtle);
+			}
+			.steps {
+				display: grid;
+				grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+				gap: 1.25rem;
+				list-style: none;
+				padding: 0;
+				margin: 0;
+			}
+			.step {
+				padding: 1.35rem;
+				border-radius: var(--radius);
+				background: var(--bg-elevated);
+				border: 1px solid var(--border);
+			}
+			.step-num {
+				font-family: var(--font-mono);
+				font-size: 0.8rem;
+				color: var(--accent);
+				margin-bottom: 0.5rem;
+				display: block;
+			}
+			.step p {
+				font-size: 0.94rem;
+				margin: 0;
+			}
+			.post-list {
+				display: grid;
+				grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+				gap: 1.25rem;
+				list-style: none;
+				padding: 0;
+				margin: 0;
+			}
+			.post-link {
+				display: flex;
+				flex-direction: column;
+				height: 100%;
+				padding: 1.45rem;
+				border-radius: var(--radius);
+				background: var(--bg-card);
+				border: 1px solid var(--border);
+				text-decoration: none;
+				transition: border-color 0.15s ease, transform 0.15s ease;
+			}
+			.post-link:hover {
+				border-color: var(--accent);
+				transform: translateY(-2px);
+			}
+			.post-date {
+				font-family: var(--font-mono);
+				font-size: 0.78rem;
+				color: var(--accent);
+				margin-bottom: 0.5rem;
+			}
+			.post-link h3 {
+				font-size: 1.15rem;
+				margin-bottom: 0.5rem;
+				line-height: 1.3;
+			}
+			.post-link p {
+				font-size: 0.92rem;
+				margin: 0;
+				flex-grow: 1;
+			}
+			.form-panel {
+				padding: 2rem;
+				border-radius: var(--radius);
+				background: var(--bg-card);
+				border: 1px solid var(--border-strong);
+				box-shadow: var(--shadow);
+			}
+			@media (max-width: 720px) {
+				.form-panel {
+					padding: 1.35rem;
+				}
+			}
+		</style>
 	</head>
 	<body>
 		<Header />
 		<main>
-			<h1>RentAHacker.com</h1>
-			<p>
-				A home for writing, experiments, and building in public—exploring what
-				<strong>rentahacker.com</strong> should become next.
-			</p>
-			<p>
-				Have an idea for what this site should be, or want to collaborate? Check out the latest
-				posts below or follow along on{' '}
-				<a href="https://github.com/cloudyjerry/rentahacker" target="_blank" rel="noopener noreferrer">
-					GitHub
-				</a>.
-			</p>
+			<div class="hero">
+				<span class="eyebrow">Authorized Ethical Security · On-Demand</span>
+				<h1>
+					Break your <span class="hero-accent">vibe-coded app</span> &amp;
+					<span class="hero-accent">AI agents</span> before attackers do.
+				</h1>
+				<p class="hero-lead">
+					Fast, fixed-scope security teardowns and adversarial prompt-injection testing for
+					founders and lean teams shipping with AI—without 6-week enterprise pentest delays.
+				</p>
+				<div class="hero-actions">
+					<a href="#request-audit" class="btn btn-primary">Request an Audit &rarr;</a>
+					<a href="/blog" class="btn btn-secondary">Read Field Notes</a>
+				</div>
+				<div class="hero-proof">
+					<span><strong>48–72h</strong> typical turnaround</span>
+					<span><strong>PR-ready</strong> fix snippets included</span>
+					<span><strong>100% authorized</strong> written scope only</span>
+				</div>
+			</div>
 
-			<h2>Latest Posts</h2>
-			<ul>
-				{
-					posts.map((post) => (
-						<li>
-							<a href={`/blog/${post.id}/`}>{post.data.title}</a>
-							{' — '}
-							<FormattedDate date={post.data.pubDate} />
-						</li>
-					))
-				}
-			</ul>
+			<section id="services" aria-labelledby="services-heading">
+				<div class="section-head">
+					<span class="section-label">Services</span>
+					<h2 id="services-heading">Productized sprints built for how startups actually ship.</h2>
+					<p>
+						AI coding tools make it trivial to ship a SaaS in a weekend—and just as easy to ship
+						broken access control, leaked secrets, or hijackable AI agents.
+					</p>
+				</div>
+
+				<div class="service-grid">
+					<article class="card">
+						<span class="card-tag">48-Hour Teardown</span>
+						<h3>Vibe-Code Security Audit</h3>
+						<p>
+							Hands-on manual &amp; automated offensive review of your shipped app, backend rules,
+							and API surface.
+						</p>
+						<ul>
+							<li>Auth, session handling &amp; IDOR / broken access control</li>
+							<li>Supabase RLS, Firebase Firestore &amp; Storage security rules</li>
+							<li>Client-bundle secret leaks, SSRF &amp; webhook/billing bypasses</li>
+							<li>Prioritized exploit report with repro steps &amp; code patches</li>
+						</ul>
+						<div class="card-foot">Best for: MVPs, indie SaaS, pre-launch sanity checks</div>
+					</article>
+
+					<article class="card featured">
+						<span class="card-tag">Adversarial AI</span>
+						<h3>AI &amp; Agent Red-Team Sprint</h3>
+						<p>
+							Structured adversarial testing for LLM features, RAG pipelines, tool-calling agents,
+							and MCP servers.
+						</p>
+						<ul>
+							<li>Direct &amp; indirect prompt injection via docs, URLs, and inputs</li>
+							<li>Unauthorized tool invocation, confused-deputy &amp; MCP abuse</li>
+							<li>System prompt / secret extraction &amp; cross-tenant RAG leakage</li>
+							<li>Attack transcripts, guardrail fixes &amp; regression prompt suite</li>
+						</ul>
+						<div class="card-foot">Best for: AI-native apps, support/ops agents, MCP tools</div>
+					</article>
+
+					<article class="card">
+						<span class="card-tag">Full-Stack</span>
+						<h3>Combined Pre-Launch Sprint</h3>
+						<p>
+							End-to-end offensive review covering both your application layer and your AI agent
+							stack in one engagement.
+						</p>
+						<ul>
+							<li>Full web/API teardown + AI red-team attack matrix</li>
+							<li>Threat model for your highest-risk user and agent flows</li>
+							<li>Fix verification re-test once patches are merged</li>
+							<li>Executive summary ready for early enterprise customers</li>
+						</ul>
+						<div class="card-foot">Best for: Seed launches, enterprise pilots, high-stakes releases</div>
+					</article>
+				</div>
+			</section>
+
+			<section aria-labelledby="process-heading">
+				<div class="section-head">
+					<span class="section-label">How It Works</span>
+					<h2 id="process-heading">No bloated PDFs. Just real exploits and clean fixes.</h2>
+				</div>
+				<ol class="steps">
+					<li class="step">
+						<span class="step-num">01 / SCOPE</span>
+						<h3>Written Authorization</h3>
+						<p>
+							We align on target URLs, repo access (optional), staging credentials, and rules of
+							engagement before a single probe runs.
+						</p>
+					</li>
+					<li class="step">
+						<span class="step-num">02 / BREAK</span>
+						<h3>48–72h Adversarial Sprint</h3>
+						<p>
+							We test your app and AI workflows like a real attacker—chaining auth bugs, data
+							rules, and prompt injections to prove actual impact.
+						</p>
+					</li>
+					<li class="step">
+						<span class="step-num">03 / SHIP</span>
+						<h3>Report, Patches &amp; Retest</h3>
+						<p>
+							You get a ranked findings brief, exact repro steps, drop-in code/prompt fixes, and a
+							quick retest once you merge.
+						</p>
+					</li>
+				</ol>
+			</section>
+
+			<section aria-labelledby="notes-heading">
+				<div class="section-head">
+					<span class="section-label">Field Notes</span>
+					<h2 id="notes-heading">Latest security playbooks</h2>
+					<p>
+						Concrete checklists and attack patterns you can run on your own stack today.
+					</p>
+				</div>
+				<ul class="post-list">
+					{
+						posts.map((post) => (
+							<li>
+								<a href={`/blog/${post.id}/`} class="post-link">
+									<span class="post-date">
+										<FormattedDate date={post.data.pubDate} />
+									</span>
+									<h3>{post.data.title}</h3>
+									<p>{post.data.description}</p>
+								</a>
+							</li>
+						))
+					}
+				</ul>
+			</section>
+
+			<section id="request-audit" aria-labelledby="request-heading">
+				<div class="section-head">
+					<span class="section-label">Get Started</span>
+					<h2 id="request-heading">Request an audit or register early interest</h2>
+					<p>
+						Tell us what you're shipping and what you're worried about. We'll reply with a clear
+						scope, turnaround estimate, and whether a quick self-check is enough.
+					</p>
+				</div>
+				<div class="form-panel">
+					<AuditForm />
+				</div>
+			</section>
 		</main>
 		<Footer />
 	</body>

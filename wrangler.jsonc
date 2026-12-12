@@ -1,8 +1,13 @@
 {
 	"$schema": "node_modules/wrangler/config-schema.json",
 	"name": "rentahacker",
+	"main": "src/worker.ts",
 	"compatibility_date": "2026-12-12",
 	"assets": {
-		"directory": "./dist"
+		"directory": "./dist",
+		"binding": "ASSETS"
+	},
+	"observability": {
+		"enabled": true
 	}
 }

@@ -1,0 +1,451 @@
+---
+---
+
+<form id="audit-form" class="audit-form" action="/api/inquiry" method="post" novalidate>
+	<div class="field-group">
+		<fieldset class="radio-fieldset">
+			<legend>What are you building?</legend>
+			<div class="radio-grid">
+				<label class="radio-card" for="scope-webapp">
+					<input type="radio" id="scope-webapp" name="scope" value="vibe-coded-app" checked />
+					<span>
+						<strong>Vibe-Coded / Web App</strong>
+						<small>Auth, RLS, APIs, billing, secrets</small>
+					</span>
+				</label>
+				<label class="radio-card" for="scope-ai">
+					<input type="radio" id="scope-ai" name="scope" value="ai-agent" />
+					<span>
+						<strong>AI Agent / LLM / MCP</strong>
+						<small>Prompt injection, tools, RAG</small>
+					</span>
+				</label>
+				<label class="radio-card" for="scope-both">
+					<input type="radio" id="scope-both" name="scope" value="full-stack-and-ai" />
+					<span>
+						<strong>Both (App + AI Layer)</strong>
+						<small>Combined pre-launch teardown</small>
+					</span>
+				</label>
+			</div>
+		</fieldset>
+	</div>
+
+	<div class="field-row">
+		<div class="field">
+			<label for="audit-email">Work email</label>
+			<span id="audit-email-hint" class="hint">Format: founder@company.com</span>
+			<input
+				type="email"
+				id="audit-email"
+				name="email"
+				required
+				autocomplete="email"
+				placeholder="you@startup.com"
+				aria-describedby="audit-email-hint"
+				data-error="audit-email-error"
+			/>
+			<div id="audit-email-error" class="error-msg">
+				<span role="img" aria-label="Error">⚠</span> Enter a valid email address in the format
+				you@company.com.
+			</div>
+		</div>
+
+		<div class="field">
+			<label for="audit-concern">Primary concern</label>
+			<span id="audit-concern-hint" class="hint">Pick what keeps you up at night</span>
+			<select
+				id="audit-concern"
+				name="concern"
+				required
+				aria-describedby="audit-concern-hint"
+				data-error="audit-concern-error"
+			>
+				<option value="auth-rls-data">Auth, RLS &amp; data leaks</option>
+				<option value="prompt-injection-tools">Prompt injection &amp; tool abuse</option>
+				<option value="pre-launch-check">Pre-launch security sanity check</option>
+				<option value="early-interest">Just exploring / early interest</option>
+			</select>
+			<div id="audit-concern-error" class="error-msg">
+				<span role="img" aria-label="Error">⚠</span> Please choose a primary concern.
+			</div>
+		</div>
+	</div>
+
+	<div class="field">
+		<label for="audit-url">App or repo URL <span class="optional">(optional)</span></label>
+		<span id="audit-url-hint" class="hint">Include https:// — never paste secrets or keys here</span>
+		<input
+			type="url"
+			id="audit-url"
+			name="targetUrl"
+			placeholder="https://app.example.com"
+			aria-describedby="audit-url-hint"
+			data-error="audit-url-error"
+		/>
+		<div id="audit-url-error" class="error-msg">
+			<span role="img" aria-label="Error">⚠</span> Enter a full URL starting with https:// or leave
+			this blank.
+		</div>
+	</div>
+
+	<div class="field">
+		<label for="audit-notes">Context &amp; timeline <span class="optional">(optional)</span></label>
+		<span id="audit-notes-hint" class="hint">Stack, launch date, or what you want stress-tested</span>
+		<textarea
+			id="audit-notes"
+			name="notes"
+			rows="3"
+			maxlength="1200"
+			placeholder="e.g. Next.js + Supabase SaaS with a customer-support MCP agent launching next week..."
+			aria-describedby="audit-notes-hint"
+		></textarea>
+	</div>
+
+	<!-- Honeypot field for basic bot filtering -->
+	<div class="visually-hidden" aria-hidden="true">
+		<label for="audit-website">Leave this blank</label>
+		<input type="text" id="audit-website" name="website" tabindex="-1" autocomplete="off" />
+	</div>
+
+	<div class="form-footer">
+		<button type="submit" class="btn btn-primary" id="audit-submit">Request Audit Scope</button>
+		<p class="form-disclaimer">
+			No testing ever happens without written authorization and an agreed scope.
+		</p>
+	</div>
+
+	<div id="audit-status" class="form-status" role="status" aria-live="polite" hidden></div>
+</form>
+
+<style>
+	.audit-form {
+		display: flex;
+		flex-direction: column;
+		gap: 1.25rem;
+	}
+	.radio-fieldset {
+		border: 0;
+		margin: 0;
+		padding: 0;
+	}
+	.radio-fieldset legend,
+	.field label {
+		display: block;
+		font-weight: 700;
+		font-size: 0.94rem;
+		color: var(--text);
+		margin-bottom: 0.35rem;
+	}
+	.optional {
+		font-weight: 400;
+		color: var(--text-subtle);
+		font-size: 0.85rem;
+	}
+	.radio-grid {
+		display: grid;
+		grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+		gap: 0.75rem;
+		margin-top: 0.45rem;
+	}
+	.radio-card {
+		display: flex;
+		align-items: flex-start;
+		gap: 0.65rem;
+		padding: 0.85rem 0.95rem;
+		border-radius: var(--radius-sm);
+		background: var(--bg);
+		border: 1px solid var(--border);
+		cursor: pointer;
+		transition: border-color 0.15s ease, background-color 0.15s ease;
+	}
+	.radio-card:hover {
+		border-color: var(--border-strong);
+	}
+	.radio-card:has(input:checked) {
+		border-color: var(--accent);
+		background: var(--accent-soft);
+	}
+	.radio-card input[type='radio'] {
+		margin-top: 0.22rem;
+		flex-shrink: 0;
+	}
+	.radio-card strong {
+		display: block;
+		font-size: 0.92rem;
+		line-height: 1.3;
+	}
+	.radio-card small {
+		display: block;
+		font-size: 0.8rem;
+		color: var(--text-muted);
+		margin-top: 0.15rem;
+	}
+	.field-row {
+		display: grid;
+		grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+		gap: 1rem;
+	}
+	.field {
+		display: flex;
+		flex-direction: column;
+	}
+	.hint {
+		display: block;
+		font-size: 0.8rem;
+		color: var(--text-subtle);
+		margin-bottom: 0.35rem;
+	}
+	input[type='email'],
+	input[type='url'],
+	select,
+	textarea {
+		width: 100%;
+		font-family: var(--font-sans);
+		font-size: 0.96rem;
+		color: var(--text);
+		background: var(--bg);
+		border: 1px solid var(--border-strong);
+		border-radius: var(--radius-sm);
+		padding: 0.7rem 0.85rem;
+		transition: border-color 0.15s ease, background-color 0.15s ease;
+	}
+	textarea {
+		resize: vertical;
+		min-height: 92px;
+	}
+	.error-msg {
+		display: none;
+		color: var(--danger);
+		font-size: 0.84rem;
+		margin-top: 0.35rem;
+	}
+	:is(input, select, textarea):is(:user-invalid, .user-invalid-fallback) {
+		border-color: var(--danger);
+		background-color: var(--danger-soft);
+	}
+	:is(input, select, textarea):is(:user-invalid, .user-invalid-fallback) + .error-msg {
+		display: block;
+	}
+	:is(input, select, textarea):is(:user-valid, .user-valid-fallback) {
+		border-color: rgba(46, 229, 157, 0.6);
+	}
+	.form-footer {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: 1rem;
+		margin-top: 0.25rem;
+	}
+	.form-disclaimer {
+		margin: 0;
+		font-size: 0.82rem;
+		color: var(--text-subtle);
+	}
+	.form-status {
+		padding: 0.9rem 1rem;
+		border-radius: var(--radius-sm);
+		font-size: 0.92rem;
+		border: 1px solid var(--border);
+		background: var(--bg);
+	}
+	.form-status[data-state='success'] {
+		border-color: rgba(46, 229, 157, 0.45);
+		background: var(--accent-soft);
+		color: var(--text);
+	}
+	.form-status[data-state='error'] {
+		border-color: rgba(255, 107, 122, 0.45);
+		background: var(--danger-soft);
+		color: var(--text);
+	}
+</style>
+
+<script>
+	const form = document.getElementById('audit-form') as HTMLFormElement | null;
+	const statusEl = document.getElementById('audit-status') as HTMLDivElement | null;
+	const submitBtn = document.getElementById('audit-submit') as HTMLButtonElement | null;
+
+	if (form && statusEl && submitBtn) {
+		const supportsUserInvalid = CSS.supports('selector(:user-invalid)');
+		const dirtyState = new WeakMap<Element, { interacted: boolean; blurred: boolean }>();
+		const flagged = new WeakSet<Element>();
+		const announced = new WeakSet<Element>();
+
+		const announcer = document.createElement('div');
+		announcer.setAttribute('aria-live', 'polite');
+		announcer.classList.add('visually-hidden');
+		document.body.append(announcer);
+		let announceTimer: ReturnType<typeof setTimeout> | undefined;
+		let announcedField: Element | undefined;
+
+		const linkError = (el: HTMLElement, shown: boolean) => {
+			const errorId = el.dataset.error;
+			if (!errorId) return;
+			const ids = (el.getAttribute('aria-describedby') || '')
+				.split(/\s+/)
+				.filter((id) => id && id !== errorId);
+			if (shown) ids.push(errorId);
+			if (ids.length) el.setAttribute('aria-describedby', ids.join(' '));
+			else el.removeAttribute('aria-describedby');
+		};
+
+		const spokenText = (node: Element) => {
+			const copy = node.cloneNode(true) as Element;
+			copy.querySelectorAll('[aria-hidden="true"]').forEach((n) => n.remove());
+			copy
+				.querySelectorAll('[role="img"][aria-label]')
+				.forEach((n) => n.replaceWith(`${n.getAttribute('aria-label')}: `));
+			return (copy.textContent || '').replace(/\s+/g, ' ').trim();
+		};
+
+		const announceError = (el: HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement) => {
+			const errorId = el.dataset.error;
+			if (!errorId) return;
+			const error = document.getElementById(errorId);
+			if (!error) return;
+			const label = el.labels?.[0] ? `${spokenText(el.labels[0])}: ` : '';
+			clearTimeout(announceTimer);
+			announcer.textContent = '';
+			announcedField = el;
+			announceTimer = setTimeout(() => {
+				announcer.textContent = label + spokenText(error);
+			}, 500);
+		};
+
+		const isControl = (
+			el: EventTarget | null,
+		): el is HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement =>
+			el instanceof HTMLInputElement ||
+			el instanceof HTMLSelectElement ||
+			el instanceof HTMLTextAreaElement;
+
+		const syncAria = (el: EventTarget | null, announce = false, forceInvalid = false) => {
+			if (!isControl(el)) return;
+			const invalid = forceInvalid
+				? !el.validity.valid
+				: supportsUserInvalid
+					? el.matches(':user-invalid')
+					: el.classList.contains('user-invalid-fallback');
+
+			if (invalid) {
+				if (announce && !announced.has(el)) {
+					announceError(el);
+					announced.add(el);
+				}
+				el.setAttribute('aria-invalid', 'true');
+				linkError(el, true);
+				flagged.add(el);
+			} else if (flagged.has(el) || el.getAttribute('aria-invalid') !== 'true') {
+				el.setAttribute('aria-invalid', 'false');
+				linkError(el, false);
+				flagged.delete(el);
+				announced.delete(el);
+				if (announcedField === el) {
+					clearTimeout(announceTimer);
+					announcer.textContent = '';
+				}
+			}
+		};
+
+		form.querySelectorAll('input, select, textarea').forEach((el) => {
+			if (isControl(el)) el.setAttribute('aria-invalid', 'false');
+		});
+
+		form.addEventListener(
+			'blur',
+			(e) => {
+				if (!isControl(e.target)) return;
+				if (!supportsUserInvalid) {
+					const st = dirtyState.get(e.target) || { interacted: false, blurred: false };
+					st.blurred = true;
+					dirtyState.set(e.target, st);
+					if (st.interacted) {
+						e.target.classList.toggle('user-invalid-fallback', !e.target.validity.valid);
+						e.target.classList.toggle('user-valid-fallback', e.target.validity.valid);
+					}
+				}
+				syncAria(e.target, true);
+			},
+			true,
+		);
+
+		form.addEventListener('input', (e) => {
+			if (!isControl(e.target)) return;
+			if (!supportsUserInvalid) {
+				const st = dirtyState.get(e.target) || { interacted: false, blurred: false };
+				st.interacted = true;
+				dirtyState.set(e.target, st);
+				if (st.blurred) {
+					e.target.classList.toggle('user-invalid-fallback', !e.target.validity.valid);
+					e.target.classList.toggle('user-valid-fallback', e.target.validity.valid);
+				}
+			}
+			syncAria(e.target);
+		});
+
+		form.addEventListener(
+			'change',
+			(e) => {
+				if (!isControl(e.target)) return;
+				syncAria(e.target, true);
+			},
+			true,
+		);
+
+		form.addEventListener('submit', async (e) => {
+			e.preventDefault();
+			statusEl.hidden = true;
+
+			if (!form.checkValidity()) {
+				let firstInvalid: HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement | null = null;
+				for (const el of Array.from(form.elements)) {
+					if (!isControl(el)) continue;
+					if (!el.validity.valid) {
+						if (!firstInvalid) firstInvalid = el;
+						el.classList.add('user-invalid-fallback');
+						announced.add(el);
+						syncAria(el, false, true);
+					}
+				}
+				firstInvalid?.focus();
+				return;
+			}
+
+			const payload = Object.fromEntries(new FormData(form).entries());
+			submitBtn.disabled = true;
+			submitBtn.textContent = 'Sending...';
+
+			try {
+				const res = await fetch(form.action, {
+					method: 'POST',
+					headers: { 'Content-Type': 'application/json' },
+					body: JSON.stringify(payload),
+				});
+				const data = (await res.json().catch(() => ({}))) as { message?: string };
+				if (!res.ok) {
+					throw new Error(data.message || 'Could not submit right now. Please try again.');
+				}
+				statusEl.dataset.state = 'success';
+				statusEl.textContent =
+					data.message || 'Request received. We will follow up by email with next steps and scope.';
+				statusEl.hidden = false;
+				form.reset();
+				form.querySelectorAll('input, select, textarea').forEach((el) => {
+					if (isControl(el)) {
+						el.classList.remove('user-invalid-fallback', 'user-valid-fallback');
+						syncAria(el);
+					}
+				});
+			} catch (err) {
+				statusEl.dataset.state = 'error';
+				statusEl.textContent =
+					err instanceof Error ? err.message : 'Something went wrong. Please try again.';
+				statusEl.hidden = false;
+			} finally {
+				submitBtn.disabled = false;
+				submitBtn.textContent = 'Request Audit Scope';
+			}
+		});
+	}
+</script>

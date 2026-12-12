@@ -1,31 +1,28 @@
 ---
-import { SITE_TITLE } from '../consts';
 import HeaderLink from './HeaderLink.astro';
 ---
 
 <header>
-	<nav>
-		<h2>
-			<a href="/">{SITE_TITLE}</a>
-		</h2>
+	<nav aria-label="Primary">
+		<a href="/" class="brand">
+			<span class="prompt" aria-hidden="true">&gt;_</span>
+			<span>rentahacker<span class="tld">.com</span></span>
+		</a>
 		<div class="internal-links">
-			<HeaderLink href="/">Home</HeaderLink>
-			<HeaderLink href="/blog">Blog</HeaderLink>
+			<HeaderLink href="/#services">Services</HeaderLink>
+			<HeaderLink href="/blog">Field Notes</HeaderLink>
 			<HeaderLink href="/about">About</HeaderLink>
 		</div>
-		<div class="social-links">
-			<a href="/rss.xml">
-				<span class="sr-only">RSS Feed</span>
-				<svg viewBox="0 0 16 16" aria-hidden="true" width="24" height="24">
-					<path
-						fill="currentColor"
-						d="M2 0a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V2a2 2 0 0 0-2-2zm1.5 2.5c5.523 0 10 4.477 10 10a1 1 0 1 1-2 0 8 8 0 0 0-8-8 1 1 0 0 1 0-2m0 4a6 6 0 0 1 6 6 1 1 0 1 1-2 0 4 4 0 0 0-4-4 1 1 0 0 1 0-2m.5 7a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3"
-					></path>
-				</svg>
-			</a>
-			<a href="https://github.com/cloudyjerry/rentahacker" target="_blank" rel="noopener noreferrer">
+		<div class="actions">
+			<a href="/#request-audit" class="nav-cta">Request Audit</a>
+			<a
+				href="https://github.com/cloudyjerry/rentahacker"
+				target="_blank"
+				rel="noopener noreferrer"
+				class="icon-link"
+			>
 				<span class="sr-only">RentAHacker on GitHub</span>
-				<svg viewBox="0 0 16 16" aria-hidden="true" width="24" height="24">
+				<svg viewBox="0 0 16 16" aria-hidden="true" width="20" height="20">
 					<path
 						fill="currentColor"
 						d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.012 8.012 0 0 0 16 8c0-4.42-3.58-8-8-8z"
@@ -35,43 +32,97 @@ import HeaderLink from './HeaderLink.astro';
 		</div>
 	</nav>
 </header>
+
 <style>
 	header {
-		margin: 0;
-		padding: 0 1em;
-		background: white;
-		box-shadow: 0 2px 8px rgba(var(--black), 5%);
-	}
-	h2 {
-		margin: 0;
-		font-size: 1em;
-	}
-
-	h2 a,
-	h2 a.active {
-		text-decoration: none;
+		position: sticky;
+		top: 0;
+		z-index: 20;
+		background: rgba(9, 11, 15, 0.86);
+		backdrop-filter: blur(12px);
+		border-bottom: 1px solid var(--border);
 	}
 	nav {
+		max-width: 1040px;
+		margin: 0 auto;
+		padding: 0.85rem 1.25rem;
 		display: flex;
 		align-items: center;
 		justify-content: space-between;
+		gap: 1rem;
 	}
-	nav a {
-		padding: 1em 0.5em;
-		color: var(--black);
-		border-bottom: 4px solid transparent;
+	.brand {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.45rem;
+		font-family: var(--font-mono);
+		font-weight: 700;
+		font-size: 1rem;
+		color: var(--text);
 		text-decoration: none;
+		letter-spacing: -0.02em;
 	}
-	nav a.active {
-		text-decoration: none;
-		border-bottom-color: var(--accent);
+	.brand:hover {
+		color: var(--text);
 	}
-	.social-links,
-	.social-links a {
+	.prompt {
+		color: var(--accent);
+	}
+	.tld {
+		color: var(--text-muted);
+	}
+	.internal-links {
 		display: flex;
+		align-items: center;
+		gap: 0.35rem;
+	}
+	.internal-links :global(a) {
+		padding: 0.4rem 0.7rem;
+		color: var(--text-muted);
+		text-decoration: none;
+		font-size: 0.92rem;
+		border-radius: 6px;
+		transition: color 0.15s ease, background-color 0.15s ease;
+	}
+	.internal-links :global(a:hover),
+	.internal-links :global(a.active) {
+		color: var(--text);
+		background: var(--bg-card);
+	}
+	.actions {
+		display: flex;
+		align-items: center;
+		gap: 0.75rem;
+	}
+	.nav-cta {
+		font-family: var(--font-mono);
+		font-size: 0.82rem;
+		font-weight: 700;
+		padding: 0.48rem 0.85rem;
+		border-radius: 6px;
+		background: var(--accent-soft);
+		color: var(--accent);
+		border: 1px solid rgba(46, 229, 157, 0.3);
+		text-decoration: none;
+		transition: background-color 0.15s ease, color 0.15s ease;
+	}
+	.nav-cta:hover {
+		background: var(--accent);
+		color: var(--accent-ink);
+	}
+	.icon-link {
+		display: inline-flex;
+		align-items: center;
+		color: var(--text-muted);
+	}
+	.icon-link:hover {
+		color: var(--text);
 	}
 	@media (max-width: 720px) {
-		.social-links {
+		.internal-links {
+			display: none;
+		}
+		.icon-link {
 			display: none;
 		}
 	}

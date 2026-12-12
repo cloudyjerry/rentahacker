@@ -1,5 +1,4 @@
 ---
-import { Image } from 'astro:assets';
 import { getCollection } from 'astro:content';
 import BaseHead from '../../components/BaseHead.astro';
 import Footer from '../../components/Footer.astro';
@@ -15,97 +14,92 @@ const posts = (await getCollection('blog')).sort(
 <!doctype html>
 <html lang="en">
 	<head>
-		<BaseHead title={SITE_TITLE} description={SITE_DESCRIPTION} />
+		<BaseHead title={`Field Notes · ${SITE_TITLE}`} description={SITE_DESCRIPTION} />
 		<style>
-			main {
-				width: 960px;
+			.page-head {
+				max-width: 720px;
+				margin-bottom: 2.5rem;
 			}
-			ul {
-				display: flex;
-				flex-wrap: wrap;
-				gap: 2rem;
-				list-style-type: none;
+			.page-head h1 {
+				margin-top: 1rem;
+			}
+			.post-grid {
+				display: grid;
+				grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+				gap: 1.25rem;
+				list-style: none;
 				margin: 0;
 				padding: 0;
 			}
-			ul li {
-				width: calc(50% - 1rem);
-			}
-			ul li * {
+			.post-card {
+				display: flex;
+				flex-direction: column;
+				height: 100%;
+				padding: 1.5rem;
+				border-radius: var(--radius);
+				background: var(--bg-card);
+				border: 1px solid var(--border);
 				text-decoration: none;
-				transition: 0.2s ease;
+				transition: border-color 0.15s ease, background-color 0.15s ease, transform 0.15s ease;
 			}
-			ul li:first-child {
-				width: 100%;
-				margin-bottom: 1rem;
-				text-align: center;
+			.post-card:hover {
+				background: var(--bg-card-hover);
+				border-color: var(--accent);
+				transform: translateY(-2px);
 			}
-			ul li:first-child img {
-				width: 100%;
+			.post-date {
+				font-family: var(--font-mono);
+				font-size: 0.78rem;
+				color: var(--accent);
+				margin-bottom: 0.6rem;
 			}
-			ul li:first-child .title {
-				font-size: 2.369rem;
+			.post-title {
+				font-size: 1.25rem;
+				color: var(--text);
+				margin: 0 0 0.6rem 0;
+				line-height: 1.28;
 			}
-			ul li img {
-				margin-bottom: 0.5rem;
-				border-radius: 12px;
-			}
-			ul li a {
-				display: block;
-			}
-			.title {
+			.post-desc {
+				font-size: 0.94rem;
+				color: var(--text-muted);
 				margin: 0;
-				color: rgb(var(--black));
-				line-height: 1;
+				flex-grow: 1;
 			}
-			.date {
-				margin: 0;
-				color: rgb(var(--gray));
-			}
-			ul li a:hover h4,
-			ul li a:hover .date {
-				color: rgb(var(--accent));
-			}
-			ul a:hover img {
-				box-shadow: var(--box-shadow);
-			}
-			@media (max-width: 720px) {
-				ul {
-					gap: 0.5em;
-				}
-				ul li {
-					width: 100%;
-					text-align: center;
-				}
-				ul li:first-child {
-					margin-bottom: 0;
-				}
-				ul li:first-child .title {
-					font-size: 1.563em;
-				}
+			.post-more {
+				margin-top: 1rem;
+				font-family: var(--font-mono);
+				font-size: 0.82rem;
+				color: var(--text);
 			}
 		</style>
 	</head>
 	<body>
 		<Header />
 		<main>
-			<section>
-				<ul>
-					{posts.map((post) => (
+			<div class="page-head">
+				<span class="eyebrow">Field Notes &amp; Playbooks</span>
+				<h1>Security breakdowns for fast-moving builders.</h1>
+				<p>
+					Practical teardowns of vibe-coded web apps, AI agents, MCP servers, and real-world
+					attack paths—written for founders and engineers shipping weekly.
+				</p>
+			</div>
+			<ul class="post-grid">
+				{
+					posts.map((post) => (
 						<li>
-							<a href={`/blog/${post.id}/`}>
-								{post.data.heroImage && (
-									<Image width={720} height={360} src={post.data.heroImage} alt="" />
-								)}
-								<h4 class="title">{post.data.title}</h4>
-								<p class="date">
+							<a href={`/blog/${post.id}/`} class="post-card">
+								<span class="post-date">
 									<FormattedDate date={post.data.pubDate} />
-								</p>
+								</span>
+								<h2 class="post-title">{post.data.title}</h2>
+								<p class="post-desc">{post.data.description}</p>
+								<span class="post-more">Read breakdown &rarr;</span>
 							</a>
 						</li>
-					))}
-				</ul>
-			</section>
+					))
+				}
+			</ul>
 		</main>
 		<Footer />
 	</body>
