@@ -113,4 +113,4 @@ Before you share your launch link, open two browser profiles (User A and User B)
 2. Can an unauthenticated `curl` hit any mutating endpoint?
 3. What happens if you spam your most expensive endpoint 50 times in 5 seconds?
 
-Fixing those three alone eliminates a huge share of first-week incidents. And if you want a second pair of adversarial eyes on your stack before launch, [request a 48-hour teardown](/#request-audit).
+Fixing those three alone eliminates a huge share of first-week incidents before they ever become a headline.

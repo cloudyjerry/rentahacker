@@ -9,12 +9,9 @@ import HeaderLink from './HeaderLink.astro';
 			<span>rentahacker<span class="tld">.com</span></span>
 		</a>
 		<div class="internal-links">
-			<HeaderLink href="/#services">Services</HeaderLink>
+			<HeaderLink href="/">Home</HeaderLink>
 			<HeaderLink href="/blog">Field Notes</HeaderLink>
 			<HeaderLink href="/about">About</HeaderLink>
-		</div>
-		<div class="actions">
-			<a href="/#request-audit" class="nav-cta">Request Audit</a>
 		</div>
 	</nav>
 </header>
@@ -74,42 +71,5 @@ import HeaderLink from './HeaderLink.astro';
 	.internal-links :global(a.active) {
 		color: var(--text);
 		background: var(--bg-card);
-	}
-	.actions {
-		display: flex;
-		align-items: center;
-		gap: 0.75rem;
-	}
-	.nav-cta {
-		font-family: var(--font-mono);
-		font-size: 0.82rem;
-		font-weight: 700;
-		padding: 0.48rem 0.85rem;
-		border-radius: 6px;
-		background: var(--accent-soft);
-		color: var(--accent);
-		border: 1px solid rgba(46, 229, 157, 0.3);
-		text-decoration: none;
-		transition: background-color 0.15s ease, color 0.15s ease;
-	}
-	.nav-cta:hover {
-		background: var(--accent);
-		color: var(--accent-ink);
-	}
-	.icon-link {
-		display: inline-flex;
-		align-items: center;
-		color: var(--text-muted);
-	}
-	.icon-link:hover {
-		color: var(--text);
-	}
-	@media (max-width: 720px) {
-		.internal-links {
-			display: none;
-		}
-		.icon-link {
-			display: none;
-		}
 	}
 </style>

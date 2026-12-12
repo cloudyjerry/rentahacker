@@ -90,4 +90,4 @@ Prompts and models drift every time you tweak instructions or swap model version
 ]
 ```
 
-If you're preparing to ship a tool-calling agent or MCP integration and want a deeper adversarial red-team sprint with full attack transcripts and guardrail fixes, [request an AI Red-Team Sprint](/#request-audit).
+Run this suite on every prompt, model, or tool change—catching a single indirect injection or tenant leak in CI is infinitely cheaper than discovering it in production.
