@@ -32,6 +32,11 @@ export default {
 	async fetch(request: Request, env: Env): Promise<Response> {
 		const url = new URL(request.url);
 
+		if (url.hostname === 'www.rentahacker.com') {
+			url.hostname = 'rentahacker.com';
+			return Response.redirect(url.toString(), 301);
+		}
+
 		if (url.pathname === '/api/inquiry') {
 			if (request.method !== 'POST') {
 				return json({ ok: false, message: 'Method not allowed.' }, 405);
