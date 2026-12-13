@@ -1,0 +1,1948 @@
+---
+// Packet Defender — Interactive SOC Threat-Radar Arcade Game for RentAHacker
+// Zero external dependencies: pure HTML5 Canvas + Web Audio API synth SFX
+---
+
+<section class="pd-shell" id="pd-shell" aria-label="Packet Defender interactive security game">
+	<div class="pd-hud-top">
+		<div class="pd-hud-group">
+			<div class="pd-stat">
+				<span class="pd-stat-label">SCORE</span>
+				<span class="pd-stat-value" id="pd-score">00000</span>
+			</div>
+			<div class="pd-stat">
+				<span class="pd-stat-label">BEST</span>
+				<span class="pd-stat-value pd-muted" id="pd-best">00000</span>
+			</div>
+			<div class="pd-stat">
+				<span class="pd-stat-label">WAVE</span>
+				<span class="pd-stat-value pd-accent" id="pd-wave">01</span>
+			</div>
+			<div class="pd-stat">
+				<span class="pd-stat-label">COMBO</span>
+				<span class="pd-stat-value pd-warn" id="pd-combo">1x</span>
+			</div>
+		</div>
+
+		<div class="pd-hud-right">
+			<div class="pd-uptime" aria-label="Server uptime">
+				<div class="pd-uptime-head">
+					<span class="pd-stat-label">MVP UPTIME</span>
+					<span class="pd-uptime-pct" id="pd-hp-text">100%</span>
+				</div>
+				<div class="pd-bar">
+					<div class="pd-bar-fill" id="pd-hp-bar" style="width: 100%"></div>
+				</div>
+			</div>
+
+			<button
+				type="button"
+				id="pd-emp-btn"
+				class="pd-emp-btn"
+				disabled
+				title="Trigger WAF EMP Shockwave (Spacebar)"
+			>
+				<span class="pd-emp-icon" aria-hidden="true">&#9889;</span>
+				<span id="pd-emp-label">EMP 0%</span>
+			</button>
+
+			<button
+				type="button"
+				id="pd-mute-btn"
+				class="pd-icon-btn"
+				aria-label="Toggle sound effects"
+				aria-pressed="false"
+				title="Toggle synth sound effects"
+			>
+				<span id="pd-mute-icon" aria-hidden="true">SFX ON</span>
+			</button>
+		</div>
+	</div>
+
+	<div class="pd-stage-wrap">
+		<canvas
+			id="pd-canvas"
+			class="pd-canvas"
+			width="960"
+			height="520"
+			aria-label="Packet Defender radar arena. Click or tap incoming exploits to patch them before they hit the server core."
+		></canvas>
+		<div class="pd-scanlines" aria-hidden="true"></div>
+
+		<!-- Intro Card (shows first, then auto-transitions into 10-1 countdown) -->
+		<div class="pd-overlay" id="pd-start-overlay">
+			<div class="pd-overlay-card">
+				<div class="pd-pill">LIVE PERIMETER SIMULATION</div>
+				<h2 class="pd-title">PACKET DEFENDER</h2>
+				<p class="pd-subtitle">
+					Your vibe-coded MVP just hit the front page. Intercept incoming exploits before uptime
+					drops to <code>0%</code>.
+				</p>
+				<div class="pd-controls-hint">
+					<span><strong>Click / Tap</strong> to fire patch pulse</span>
+					<span class="pd-dot" aria-hidden="true">&middot;</span>
+					<span><strong>Space</strong> for WAF EMP</span>
+				</div>
+				<button type="button" id="pd-start-btn" class="btn btn-primary pd-cta">
+					&gt;_ DEPLOY FIREWALL NOW
+				</button>
+			</div>
+		</div>
+
+		<!-- Auto-Start 10-to-1 Countdown Overlay (Green -> Blue -> Red Alarm) -->
+		<div class="pd-overlay pd-countdown-overlay pd-hidden" id="pd-countdown-overlay" aria-live="assertive">
+			<div class="pd-alarm-vignette" id="pd-alarm-vignette" aria-hidden="true"></div>
+			<div class="pd-countdown-content">
+				<div class="pd-alarm-banner" id="pd-alarm-banner">
+					PERIMETER SCANNING &middot; ATTACK DETECTED
+				</div>
+				<div class="pd-count-num" id="pd-count-num">10</div>
+				<div class="pd-count-sub" id="pd-count-sub">
+					<strong>CLICK / TAP</strong> EXPLOITS TO DEFEND YOUR MVP
+				</div>
+			</div>
+		</div>
+
+		<!-- Brief in-game hint chip until player fires -->
+		<div class="pd-live-hint pd-hidden" id="pd-live-hint" aria-hidden="true">
+			CLICK OR TAP INCOMING EXPLOITS TO PATCH THEM
+		</div>
+
+		<!-- Game Over / Audit Report Overlay -->
+		<div class="pd-overlay pd-hidden" id="pd-gameover-overlay" role="dialog" aria-modal="false" aria-labelledby="pd-over-title">
+			<div class="pd-overlay-card pd-report-card">
+				<div class="pd-pill pd-pill-danger">INCIDENT REPORT // BREACH DETECTED</div>
+				<h2 class="pd-title" id="pd-over-title">MVP COMPROMISED</h2>
+				<div class="pd-rank-badge" id="pd-rank">RANK: VIBE CODER</div>
+
+				<div class="pd-report-grid">
+					<div class="pd-report-cell">
+						<span class="pd-stat-label">FINAL SCORE</span>
+						<strong id="pd-final-score">0</strong>
+					</div>
+					<div class="pd-report-cell">
+						<span class="pd-stat-label">WAVE REACHED</span>
+						<strong id="pd-final-wave">1</strong>
+					</div>
+					<div class="pd-report-cell">
+						<span class="pd-stat-label">EXPLOITS PATCHED</span>
+						<strong id="pd-final-patched">0</strong>
+					</div>
+					<div class="pd-report-cell">
+						<span class="pd-stat-label">MAX COMBO</span>
+						<strong id="pd-final-combo">1x</strong>
+					</div>
+				</div>
+
+				<div class="pd-report-actions">
+					<button type="button" id="pd-retry-btn" class="btn btn-primary">
+						&gt;_ REDEPLOY MVP
+					</button>
+					<button type="button" id="pd-share-btn" class="btn btn-secondary">
+						COPY SCORE CARD
+					</button>
+				</div>
+				<p class="pd-share-note" id="pd-share-note" aria-live="polite"></p>
+			</div>
+		</div>
+	</div>
+
+	<!-- Live SOC Terminal Ticker -->
+	<div class="pd-terminal" aria-live="polite" aria-atomic="true">
+		<span class="pd-term-prompt">soc@rentahacker:~$</span>
+		<span class="pd-term-log" id="pd-log">Perimeter radar online. Awaiting firewall deployment...</span>
+	</div>
+</section>
+
+<style>
+	.pd-shell {
+		border-radius: 16px;
+		border: 1px solid rgba(46, 229, 157, 0.24);
+		background: linear-gradient(180deg, #0c1118 0%, #070a0f 100%);
+		box-shadow:
+			0 24px 64px rgba(0, 0, 0, 0.6),
+			0 0 0 1px rgba(255, 255, 255, 0.03) inset,
+			0 0 42px rgba(46, 229, 157, 0.07);
+		overflow: hidden;
+		transition: border-color 0.14s ease, box-shadow 0.14s ease;
+	}
+
+	.pd-shell.is-green {
+		border-color: rgba(46, 229, 157, 0.72);
+		box-shadow:
+			0 24px 64px rgba(0, 0, 0, 0.65),
+			0 0 0 1px rgba(46, 229, 157, 0.35) inset,
+			0 0 44px rgba(46, 229, 157, 0.28);
+	}
+
+	.pd-shell.is-blue {
+		border-color: rgba(56, 217, 255, 0.8);
+		box-shadow:
+			0 24px 64px rgba(0, 0, 0, 0.65),
+			0 0 0 1px rgba(56, 217, 255, 0.4) inset,
+			0 0 48px rgba(56, 217, 255, 0.34);
+	}
+
+	.pd-shell.is-alarm {
+		border-color: rgba(255, 56, 100, 0.92);
+		box-shadow:
+			0 24px 64px rgba(0, 0, 0, 0.65),
+			0 0 0 2px rgba(255, 56, 100, 0.45) inset,
+			0 0 58px rgba(255, 42, 75, 0.5);
+	}
+
+	.pd-shell.is-shaking {
+		animation: pd-cabinet-shake 0.34s cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
+	}
+
+	.pd-hud-top {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		justify-content: space-between;
+		gap: 0.75rem 1.25rem;
+		padding: 0.85rem 1.15rem;
+		background: rgba(13, 18, 26, 0.92);
+		border-bottom: 1px solid var(--border);
+		font-family: var(--font-mono);
+	}
+
+	.pd-hud-group {
+		display: flex;
+		align-items: center;
+		gap: 1.25rem;
+		flex-wrap: wrap;
+	}
+
+	.pd-hud-right {
+		display: flex;
+		align-items: center;
+		gap: 0.75rem;
+		flex-wrap: wrap;
+	}
+
+	.pd-stat {
+		display: flex;
+		flex-direction: column;
+		line-height: 1.15;
+	}
+
+	.pd-stat-label {
+		font-size: 0.66rem;
+		letter-spacing: 0.1em;
+		color: var(--text-subtle);
+		text-transform: uppercase;
+	}
+
+	.pd-stat-value {
+		font-size: 1.05rem;
+		font-weight: 700;
+		color: var(--text);
+		font-variant-numeric: tabular-nums;
+	}
+
+	.pd-muted {
+		color: var(--text-muted);
+	}
+	.pd-accent {
+		color: var(--accent);
+	}
+	.pd-warn {
+		color: var(--warn);
+	}
+
+	.pd-uptime {
+		min-width: 132px;
+	}
+
+	.pd-uptime-head {
+		display: flex;
+		justify-content: space-between;
+		align-items: baseline;
+		margin-bottom: 0.25rem;
+	}
+
+	.pd-uptime-pct {
+		font-size: 0.78rem;
+		font-weight: 700;
+		color: var(--accent);
+		font-variant-numeric: tabular-nums;
+	}
+
+	.pd-bar {
+		height: 7px;
+		border-radius: 999px;
+		background: rgba(255, 255, 255, 0.08);
+		overflow: hidden;
+	}
+
+	.pd-bar-fill {
+		height: 100%;
+		background: var(--accent);
+		border-radius: 999px;
+		transition: width 0.18s ease, background-color 0.2s ease;
+		box-shadow: 0 0 10px rgba(46, 229, 157, 0.55);
+	}
+
+	.pd-emp-btn {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.35rem;
+		font-family: var(--font-mono);
+		font-size: 0.76rem;
+		font-weight: 700;
+		padding: 0.42rem 0.72rem;
+		border-radius: 8px;
+		border: 1px solid var(--border-strong);
+		background: var(--bg-card);
+		color: var(--text-subtle);
+		cursor: not-allowed;
+		transition: all 0.16s ease;
+	}
+
+	.pd-emp-btn.is-ready {
+		cursor: pointer;
+		color: #041911;
+		background: var(--accent);
+		border-color: var(--accent-hover);
+		box-shadow: 0 0 18px rgba(46, 229, 157, 0.5);
+		animation: pd-pulse 1.4s ease-in-out infinite;
+	}
+
+	.pd-emp-btn.is-ready:hover {
+		transform: translateY(-1px);
+		background: var(--accent-hover);
+	}
+
+	.pd-icon-btn {
+		font-family: var(--font-mono);
+		font-size: 0.72rem;
+		font-weight: 700;
+		padding: 0.42rem 0.65rem;
+		border-radius: 8px;
+		border: 1px solid var(--border);
+		background: transparent;
+		color: var(--text-muted);
+		cursor: pointer;
+		transition: border-color 0.15s ease, color 0.15s ease;
+	}
+
+	.pd-icon-btn:hover {
+		border-color: var(--accent);
+		color: var(--text);
+	}
+
+	.pd-stage-wrap {
+		position: relative;
+		width: 100%;
+		aspect-ratio: 16 / 9;
+		min-height: 360px;
+		max-height: 560px;
+		background: #06090e;
+		overflow: hidden;
+		user-select: none;
+		-webkit-user-select: none;
+		touch-action: none;
+	}
+
+	.pd-canvas {
+		display: block;
+		width: 100%;
+		height: 100%;
+		cursor: crosshair;
+	}
+
+	.pd-scanlines {
+		pointer-events: none;
+		position: absolute;
+		inset: 0;
+		background: repeating-linear-gradient(
+			to bottom,
+			rgba(255, 255, 255, 0) 0px,
+			rgba(255, 255, 255, 0) 2px,
+			rgba(0, 0, 0, 0.16) 3px,
+			rgba(0, 0, 0, 0.16) 4px
+		);
+		opacity: 0.45;
+	}
+
+	.pd-overlay {
+		position: absolute;
+		inset: 0;
+		display: grid;
+		place-items: center;
+		padding: 1.25rem;
+		background: radial-gradient(circle at center, rgba(6, 9, 14, 0.55) 0%, rgba(6, 9, 14, 0.84) 100%);
+		backdrop-filter: blur(3px);
+		transition: opacity 0.22s ease;
+		z-index: 4;
+	}
+
+	.pd-overlay.pd-hidden {
+		opacity: 0;
+		pointer-events: none;
+	}
+
+	.pd-countdown-overlay {
+		background: radial-gradient(circle at center, rgba(25, 6, 12, 0.35) 0%, rgba(12, 4, 8, 0.78) 100%);
+		backdrop-filter: blur(1.5px);
+		pointer-events: auto;
+		cursor: crosshair;
+	}
+
+	.pd-alarm-vignette {
+		position: absolute;
+		inset: 0;
+		pointer-events: none;
+		background: radial-gradient(circle at center, rgba(255, 42, 75, 0) 32%, rgba(255, 32, 68, 0.58) 100%);
+		opacity: 0;
+		transition: opacity 0.22s ease-out;
+	}
+
+	.pd-alarm-vignette.is-flash {
+		opacity: 1;
+	}
+
+	.pd-countdown-content {
+		position: relative;
+		z-index: 2;
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		text-align: center;
+		gap: 0.55rem;
+	}
+
+	.pd-alarm-banner {
+		font-family: var(--font-mono);
+		font-size: clamp(0.76rem, 2vw, 0.95rem);
+		font-weight: 800;
+		letter-spacing: 0.16em;
+		text-transform: uppercase;
+		color: #041911;
+		background: rgba(46, 229, 157, 0.92);
+		border: 1px solid #9bf7d2;
+		padding: 0.35rem 0.95rem;
+		border-radius: 999px;
+		box-shadow: 0 0 24px rgba(46, 229, 157, 0.55);
+		transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease, box-shadow 0.2s ease;
+	}
+
+	.pd-alarm-banner.is-blue {
+		color: #031722;
+		background: rgba(56, 217, 255, 0.92);
+		border-color: #a8eeff;
+		box-shadow: 0 0 26px rgba(56, 217, 255, 0.65);
+	}
+
+	.pd-alarm-banner.is-red {
+		color: #fff;
+		background: rgba(255, 42, 75, 0.92);
+		border-color: #ff8aa0;
+		box-shadow: 0 0 28px rgba(255, 42, 75, 0.75);
+	}
+
+	.pd-alarm-banner.is-go {
+		background: rgba(46, 229, 157, 0.95);
+		border-color: #9bf7d2;
+		color: #041911;
+		box-shadow: 0 0 30px rgba(46, 229, 157, 0.8);
+	}
+
+	.pd-count-num {
+		font-family: var(--font-mono);
+		font-size: clamp(5.5rem, 15vw, 9.25rem);
+		font-weight: 900;
+		line-height: 0.95;
+		color: #2ee59d;
+		text-shadow:
+			0 0 24px rgba(46, 229, 157, 0.85),
+			0 0 56px rgba(46, 229, 157, 0.45);
+		font-variant-numeric: tabular-nums;
+	}
+
+	.pd-count-num.is-blue {
+		color: #38d9ff;
+		text-shadow:
+			0 0 24px rgba(56, 217, 255, 0.9),
+			0 0 60px rgba(56, 217, 255, 0.55);
+	}
+
+	.pd-count-num.is-red {
+		color: #ff385c;
+		text-shadow:
+			0 0 26px rgba(255, 42, 75, 0.95),
+			0 0 68px rgba(255, 42, 75, 0.7);
+	}
+
+	.pd-count-num.is-go {
+		font-size: clamp(3rem, 9vw, 5.25rem);
+		letter-spacing: 0.08em;
+		color: #2ee59d;
+		text-shadow:
+			0 0 24px rgba(46, 229, 157, 0.95),
+			0 0 64px rgba(46, 229, 157, 0.65);
+	}
+
+	.pd-count-num.is-slam {
+		animation: pd-num-slam 0.42s cubic-bezier(0.16, 1, 0.3, 1) both;
+	}
+
+	.pd-count-sub {
+		font-family: var(--font-mono);
+		font-size: clamp(0.76rem, 1.8vw, 0.92rem);
+		letter-spacing: 0.08em;
+		color: #eef2f8;
+		background: rgba(6, 9, 14, 0.78);
+		border: 1px solid rgba(255, 255, 255, 0.14);
+		padding: 0.4rem 0.85rem;
+		border-radius: 8px;
+	}
+
+	.pd-count-sub strong {
+		color: var(--accent);
+	}
+
+	.pd-live-hint {
+		position: absolute;
+		top: 0.85rem;
+		left: 50%;
+		transform: translateX(-50%);
+		z-index: 3;
+		pointer-events: none;
+		font-family: var(--font-mono);
+		font-size: 0.75rem;
+		font-weight: 700;
+		letter-spacing: 0.09em;
+		color: #041911;
+		background: rgba(46, 229, 157, 0.92);
+		padding: 0.32rem 0.85rem;
+		border-radius: 999px;
+		box-shadow: 0 0 20px rgba(46, 229, 157, 0.45);
+		white-space: nowrap;
+		transition: opacity 0.3s ease;
+	}
+
+	.pd-live-hint.pd-hidden {
+		opacity: 0;
+	}
+
+	.pd-overlay-card {
+		max-width: 460px;
+		width: 100%;
+		text-align: center;
+		padding: 1.75rem 1.5rem;
+		border-radius: 14px;
+		border: 1px solid rgba(46, 229, 157, 0.28);
+		background: rgba(12, 17, 24, 0.9);
+		box-shadow: 0 20px 50px rgba(0, 0, 0, 0.65);
+	}
+
+	.pd-report-card {
+		border-color: rgba(255, 107, 122, 0.38);
+	}
+
+	.pd-pill {
+		display: inline-block;
+		font-family: var(--font-mono);
+		font-size: 0.7rem;
+		letter-spacing: 0.1em;
+		text-transform: uppercase;
+		color: var(--accent);
+		background: var(--accent-soft);
+		border: 1px solid rgba(46, 229, 157, 0.25);
+		padding: 0.24rem 0.65rem;
+		border-radius: 999px;
+		margin-bottom: 0.75rem;
+	}
+
+	.pd-pill-danger {
+		color: var(--danger);
+		background: var(--danger-soft);
+		border-color: rgba(255, 107, 122, 0.32);
+	}
+
+	.pd-title {
+		font-family: var(--font-mono);
+		font-size: clamp(1.35rem, 3vw, 1.9rem);
+		letter-spacing: 0.04em;
+		margin: 0 0 0.55rem;
+		color: var(--text);
+	}
+
+	.pd-subtitle {
+		font-size: 0.94rem;
+		line-height: 1.55;
+		color: var(--text-muted);
+		margin: 0 0 1rem;
+	}
+
+	.pd-controls-hint {
+		display: flex;
+		justify-content: center;
+		flex-wrap: wrap;
+		gap: 0.4rem 0.65rem;
+		font-family: var(--font-mono);
+		font-size: 0.76rem;
+		color: var(--text-subtle);
+		margin-bottom: 1.25rem;
+	}
+
+	.pd-controls-hint strong {
+		color: var(--text);
+	}
+
+	.pd-cta {
+		font-size: 0.95rem;
+		padding: 0.82rem 1.55rem;
+		box-shadow: 0 0 24px rgba(46, 229, 157, 0.35);
+	}
+
+	.pd-rank-badge {
+		display: inline-block;
+		font-family: var(--font-mono);
+		font-size: 0.85rem;
+		font-weight: 700;
+		color: var(--warn);
+		background: var(--warn-soft);
+		border: 1px solid rgba(245, 185, 66, 0.3);
+		padding: 0.3rem 0.8rem;
+		border-radius: 8px;
+		margin-bottom: 1.1rem;
+	}
+
+	.pd-report-grid {
+		display: grid;
+		grid-template-columns: repeat(2, 1fr);
+		gap: 0.65rem;
+		margin-bottom: 1.25rem;
+	}
+
+	.pd-report-cell {
+		background: rgba(255, 255, 255, 0.03);
+		border: 1px solid var(--border);
+		border-radius: 10px;
+		padding: 0.65rem 0.75rem;
+		display: flex;
+		flex-direction: column;
+		gap: 0.15rem;
+		font-family: var(--font-mono);
+	}
+
+	.pd-report-cell strong {
+		font-size: 1.15rem;
+		color: var(--text);
+	}
+
+	.pd-report-actions {
+		display: flex;
+		flex-wrap: wrap;
+		justify-content: center;
+		gap: 0.65rem;
+	}
+
+	.pd-share-note {
+		min-height: 1.2em;
+		margin: 0.65rem 0 0;
+		font-family: var(--font-mono);
+		font-size: 0.76rem;
+		color: var(--accent);
+	}
+
+	.pd-terminal {
+		display: flex;
+		align-items: center;
+		gap: 0.6rem;
+		padding: 0.7rem 1.15rem;
+		background: #080c12;
+		border-top: 1px solid var(--border);
+		font-family: var(--font-mono);
+		font-size: 0.8rem;
+		overflow: hidden;
+		white-space: nowrap;
+	}
+
+	.pd-term-prompt {
+		color: var(--accent);
+		flex-shrink: 0;
+		font-weight: 700;
+	}
+
+	.pd-term-log {
+		color: var(--text-muted);
+		overflow: hidden;
+		text-overflow: ellipsis;
+	}
+
+	.pd-term-log.is-danger {
+		color: var(--danger);
+	}
+
+	.pd-term-log.is-accent {
+		color: var(--accent);
+	}
+
+	.pd-term-log.is-warn {
+		color: var(--warn);
+	}
+
+	@keyframes pd-pulse {
+		0%,
+		100% {
+			box-shadow: 0 0 12px rgba(46, 229, 157, 0.4);
+		}
+		50% {
+			box-shadow: 0 0 24px rgba(46, 229, 157, 0.85);
+		}
+	}
+
+	@keyframes pd-cabinet-shake {
+		0% {
+			transform: translate3d(0, 0, 0);
+		}
+		15% {
+			transform: translate3d(-9px, 5px, 0) rotate(-0.5deg);
+		}
+		30% {
+			transform: translate3d(8px, -6px, 0) rotate(0.5deg);
+		}
+		45% {
+			transform: translate3d(-7px, -4px, 0) rotate(-0.35deg);
+		}
+		60% {
+			transform: translate3d(6px, 4px, 0) rotate(0.3deg);
+		}
+		78% {
+			transform: translate3d(-3px, 2px, 0);
+		}
+		100% {
+			transform: translate3d(0, 0, 0);
+		}
+	}
+
+	@keyframes pd-num-slam {
+		0% {
+			transform: scale(1.85);
+			opacity: 0.25;
+		}
+		55% {
+			transform: scale(0.94);
+			opacity: 1;
+		}
+		100% {
+			transform: scale(1);
+			opacity: 1;
+		}
+	}
+
+	@media (max-width: 720px) {
+		.pd-stage-wrap {
+			aspect-ratio: 4 / 3;
+			min-height: 330px;
+		}
+		.pd-hud-top {
+			padding: 0.75rem 0.85rem;
+		}
+		.pd-hud-group {
+			gap: 0.9rem;
+		}
+		.pd-overlay-card {
+			padding: 1.35rem 1.1rem;
+		}
+		.pd-terminal {
+			font-size: 0.73rem;
+			padding: 0.6rem 0.85rem;
+		}
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.pd-emp-btn.is-ready,
+		.pd-shell.is-shaking,
+		.pd-count-num.is-slam {
+			animation: none;
+		}
+	}
+</style>
+
+<script>
+	(() => {
+		const canvas = document.getElementById('pd-canvas') as HTMLCanvasElement | null;
+		if (!canvas) return;
+		const ctx = canvas.getContext('2d');
+		if (!ctx) return;
+
+		// HUD elements
+		const elScore = document.getElementById('pd-score')!;
+		const elBest = document.getElementById('pd-best')!;
+		const elWave = document.getElementById('pd-wave')!;
+		const elCombo = document.getElementById('pd-combo')!;
+		const elHpText = document.getElementById('pd-hp-text')!;
+		const elHpBar = document.getElementById('pd-hp-bar')!;
+		const elEmpBtn = document.getElementById('pd-emp-btn') as HTMLButtonElement;
+		const elEmpLabel = document.getElementById('pd-emp-label')!;
+		const elMuteBtn = document.getElementById('pd-mute-btn') as HTMLButtonElement;
+		const elMuteIcon = document.getElementById('pd-mute-icon')!;
+		const elLog = document.getElementById('pd-log')!;
+
+		// Overlays
+		const shellEl = document.getElementById('pd-shell')!;
+		const startOverlay = document.getElementById('pd-start-overlay')!;
+		const startBtn = document.getElementById('pd-start-btn')!;
+		const countdownOverlay = document.getElementById('pd-countdown-overlay')!;
+		const alarmVignette = document.getElementById('pd-alarm-vignette')!;
+		const alarmBanner = document.getElementById('pd-alarm-banner')!;
+		const countNumEl = document.getElementById('pd-count-num')!;
+		const countSubEl = document.getElementById('pd-count-sub')!;
+		const liveHintEl = document.getElementById('pd-live-hint')!;
+		const overOverlay = document.getElementById('pd-gameover-overlay')!;
+		const retryBtn = document.getElementById('pd-retry-btn')!;
+		const shareBtn = document.getElementById('pd-share-btn')!;
+		const shareNote = document.getElementById('pd-share-note')!;
+		const elRank = document.getElementById('pd-rank')!;
+		const elFinalScore = document.getElementById('pd-final-score')!;
+		const elFinalWave = document.getElementById('pd-final-wave')!;
+		const elFinalPatched = document.getElementById('pd-final-patched')!;
+		const elFinalCombo = document.getElementById('pd-final-combo')!;
+
+		const BEST_KEY = 'rentahacker_pd_best_v1';
+		const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+		// --- Synthesized Web Audio SFX ---
+		let audioCtx: AudioContext | null = null;
+		let muted = false;
+
+		function ensureAudio() {
+			if (muted) return null;
+			if (!audioCtx) {
+				const AudioCtor = window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
+				if (AudioCtor) audioCtx = new AudioCtor();
+			}
+			if (audioCtx && audioCtx.state === 'suspended') {
+				audioCtx.resume().catch(() => {});
+			}
+			return audioCtx;
+		}
+
+		function playTone(
+			freq: number,
+			endFreq: number,
+			duration: number,
+			type: OscillatorType = 'triangle',
+			volume = 0.08,
+		) {
+			const ac = ensureAudio();
+			if (!ac) return;
+			const now = ac.currentTime;
+			const osc = ac.createOscillator();
+			const gain = ac.createGain();
+			osc.type = type;
+			osc.frequency.setValueAtTime(freq, now);
+			osc.frequency.exponentialRampToValueAtTime(Math.max(20, endFreq), now + duration);
+			gain.gain.setValueAtTime(volume, now);
+			gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+			osc.connect(gain);
+			gain.connect(ac.destination);
+			osc.start(now);
+			osc.stop(now + duration);
+		}
+
+		const sfx = {
+			pulse() {
+				playTone(540, 210, 0.11, 'sine', 0.06);
+			},
+			hit(combo: number) {
+				const base = 380 + Math.min(combo, 10) * 55;
+				playTone(base, base * 1.45, 0.12, 'triangle', 0.09);
+			},
+			armor() {
+				playTone(220, 140, 0.09, 'square', 0.05);
+			},
+			breach() {
+				playTone(150, 42, 0.28, 'sawtooth', 0.11);
+			},
+			emp() {
+				playTone(780, 55, 0.48, 'sawtooth', 0.12);
+				playTone(120, 38, 0.55, 'sine', 0.14);
+			},
+			wave() {
+				playTone(440, 660, 0.14, 'triangle', 0.08);
+				setTimeout(() => playTone(660, 880, 0.18, 'triangle', 0.08), 90);
+			},
+			alarm(count: number) {
+				if (count <= 3) {
+					const pitch = count === 1 ? 520 : count === 2 ? 420 : 340;
+					playTone(pitch, pitch * 0.68, 0.24, 'sawtooth', 0.1);
+					playTone(110, 65, 0.22, 'square', 0.07);
+				} else if (count <= 6) {
+					playTone(520, 440, 0.13, 'triangle', 0.06);
+				} else {
+					playTone(390, 360, 0.1, 'sine', 0.045);
+				}
+			},
+		};
+
+		// --- Threat Definitions ---
+		type ThreatKind = 'sqli' | 'xss' | 'env' | 'prompt' | 's3' | 'rce';
+
+		interface ThreatSpec {
+			kind: ThreatKind;
+			label: string;
+			color: string;
+			radius: number;
+			speed: number;
+			hp: number;
+			damage: number;
+			points: number;
+			empGain: number;
+			patchLog: string;
+			breachLog: string;
+		}
+
+		const THREATS: Record<ThreatKind, ThreatSpec> = {
+			sqli: {
+				kind: 'sqli',
+				label: 'SQLi',
+				color: '#ff5c77',
+				radius: 11,
+				speed: 78,
+				hp: 1,
+				damage: 12,
+				points: 100,
+				empGain: 7,
+				patchLog: '[PATCHED] Parameterized SQLi payload before prod DB.',
+				breachLog: '[BREACH] Unescaped SQL query dumped users table (-12% uptime).',
+			},
+			xss: {
+				kind: 'xss',
+				label: 'XSS',
+				color: '#f5b942',
+				radius: 10,
+				speed: 96,
+				hp: 1,
+				damage: 10,
+				points: 130,
+				empGain: 8,
+				patchLog: '[PATCHED] Neutralized reflected <script> XSS vector.',
+				breachLog: '[BREACH] Session cookies hijacked via unsanitized innerHTML (-10% uptime).',
+			},
+			env: {
+				kind: 'env',
+				label: '.ENV LEAK',
+				color: '#ff8a4c',
+				radius: 12,
+				speed: 88,
+				hp: 1,
+				damage: 16,
+				points: 150,
+				empGain: 14,
+				patchLog: '[PATCHED] Rotated leaked API key & scrubbed client bundle.',
+				breachLog: '[BREACH] Hardcoded OpenAI key drained $1,400 in 4s (-16% uptime).',
+			},
+			prompt: {
+				kind: 'prompt',
+				label: 'PROMPT INJ',
+				color: '#b47cff',
+				radius: 12,
+				speed: 84,
+				hp: 1,
+				damage: 15,
+				points: 175,
+				empGain: 10,
+				patchLog: '[PATCHED] Blocked prompt injection trying to exfil system prompt.',
+				breachLog: '[BREACH] AI agent tricked into running admin tool call (-15% uptime).',
+			},
+			s3: {
+				kind: 's3',
+				label: 'OPEN S3',
+				color: '#38d9ff',
+				radius: 15,
+				speed: 56,
+				hp: 2,
+				damage: 18,
+				points: 220,
+				empGain: 12,
+				patchLog: '[PATCHED] Locked down public S3 bucket ACLs.',
+				breachLog: '[BREACH] Customer exports indexed from public bucket (-18% uptime).',
+			},
+			rce: {
+				kind: 'rce',
+				label: 'MCP RCE',
+				color: '#ff3864',
+				radius: 19,
+				speed: 44,
+				hp: 3,
+				damage: 25,
+				points: 400,
+				empGain: 20,
+				patchLog: '[PATCHED] Quarantined rogue MCP server RCE attempt!',
+				breachLog: '[CRITICAL] Unsandboxed tool call spawned reverse shell (-25% uptime).',
+			},
+		};
+
+		// --- Entities ---
+		interface Enemy {
+			id: number;
+			spec: ThreatSpec;
+			x: number;
+			y: number;
+			hp: number;
+			maxHp: number;
+			angle: number;
+			wobble: number;
+			hitFlash: number;
+			age: number;
+		}
+
+		interface Pulse {
+			x: number;
+			y: number;
+			r: number;
+			maxR: number;
+			alpha: number;
+			color: string;
+			isEmp?: boolean;
+			hitIds: Set<number>;
+		}
+
+		interface Beam {
+			x1: number;
+			y1: number;
+			x2: number;
+			y2: number;
+			alpha: number;
+			color: string;
+		}
+
+		interface Particle {
+			x: number;
+			y: number;
+			vx: number;
+			vy: number;
+			life: number;
+			maxLife: number;
+			size: number;
+			color: string;
+		}
+
+		interface FloatingText {
+			x: number;
+			y: number;
+			text: string;
+			color: string;
+			life: number;
+			maxLife: number;
+		}
+
+		// --- State ---
+		let width = 960;
+		let height = 520;
+		let cx = width / 2;
+		let cy = height / 2;
+		let coreRadius = 38;
+
+		let mode: 'intro' | 'countdown' | 'playing' | 'gameover' = 'intro';
+		let countdownPhase: 'green' | 'blue' | 'red' = 'green';
+		let score = 0;
+		let best = Number(localStorage.getItem(BEST_KEY) || 0);
+		let wave = 1;
+		let hp = 100;
+		let emp = 0;
+		let combo = 1;
+		let maxCombo = 1;
+		let comboTimer = 0;
+		let patchedCount = 0;
+		let shotsFired = 0;
+		let waveKills = 0;
+		let waveTarget = 10;
+		let countdownTimers: number[] = [];
+
+		let radarAngle = 0;
+		let spawnTimer = 0;
+		let shakeTime = 0;
+		let shakeMag = 0;
+		let flashAlpha = 0;
+		let flashColor = '#2ee59d';
+		let nextEnemyId = 1;
+		let lastTime = performance.now();
+
+		let enemies: Enemy[] = [];
+		let pulses: Pulse[] = [];
+		let beams: Beam[] = [];
+		let particles: Particle[] = [];
+		let texts: FloatingText[] = [];
+
+		// Ambient background dots
+		const bgNodes = Array.from({ length: 32 }, () => ({
+			x: Math.random(),
+			y: Math.random(),
+			r: 1 + Math.random() * 1.5,
+			a: 0.08 + Math.random() * 0.16,
+		}));
+
+		function setLog(msg: string, tone: 'normal' | 'accent' | 'danger' | 'warn' = 'normal') {
+			elLog.textContent = msg;
+			elLog.className = 'pd-term-log';
+			if (tone !== 'normal') elLog.classList.add(`is-${tone}`);
+		}
+
+		function updateHud() {
+			elScore.textContent = String(Math.floor(score)).padStart(5, '0');
+			elBest.textContent = String(Math.floor(best)).padStart(5, '0');
+			elWave.textContent = String(wave).padStart(2, '0');
+			elCombo.textContent = `${combo}x`;
+
+			const clampedHp = Math.max(0, Math.min(100, Math.round(hp)));
+			elHpText.textContent = `${clampedHp}%`;
+			elHpBar.style.width = `${clampedHp}%`;
+			if (clampedHp > 55) {
+				elHpBar.style.backgroundColor = 'var(--accent)';
+				elHpText.style.color = 'var(--accent)';
+			} else if (clampedHp > 25) {
+				elHpBar.style.backgroundColor = 'var(--warn)';
+				elHpText.style.color = 'var(--warn)';
+			} else {
+				elHpBar.style.backgroundColor = 'var(--danger)';
+				elHpText.style.color = 'var(--danger)';
+			}
+
+			const empPct = Math.min(100, Math.floor(emp));
+			elEmpLabel.textContent = empPct >= 100 ? 'EMP READY' : `EMP ${empPct}%`;
+			elEmpBtn.disabled = mode !== 'playing' || empPct < 100;
+			elEmpBtn.classList.toggle('is-ready', mode === 'playing' && empPct >= 100);
+		}
+
+		function resize() {
+			const rect = canvas!.getBoundingClientRect();
+			const dpr = Math.min(window.devicePixelRatio || 1, 2);
+			width = Math.max(320, Math.floor(rect.width));
+			height = Math.max(260, Math.floor(rect.height));
+			canvas!.width = Math.floor(width * dpr);
+			canvas!.height = Math.floor(height * dpr);
+			ctx!.setTransform(dpr, 0, 0, dpr, 0, 0);
+			cx = width / 2;
+			cy = height / 2;
+			coreRadius = Math.max(28, Math.min(40, Math.min(width, height) * 0.085));
+		}
+
+		function pickThreatKind(): ThreatKind {
+			const r = Math.random();
+			if (wave === 1) return r < 0.65 ? 'sqli' : 'xss';
+			if (wave === 2) {
+				if (r < 0.35) return 'sqli';
+				if (r < 0.65) return 'xss';
+				return 'env';
+			}
+			if (wave === 3) {
+				if (r < 0.25) return 'sqli';
+				if (r < 0.45) return 'xss';
+				if (r < 0.68) return 'env';
+				if (r < 0.88) return 'prompt';
+				return 's3';
+			}
+			if (r < 0.18) return 'sqli';
+			if (r < 0.34) return 'xss';
+			if (r < 0.52) return 'env';
+			if (r < 0.72) return 'prompt';
+			if (r < 0.88) return 's3';
+			return 'rce';
+		}
+
+		function spawnEnemy(forcedKind?: ThreatKind) {
+			const kind = forcedKind ?? pickThreatKind();
+			const spec = THREATS[kind];
+			const side = Math.floor(Math.random() * 4);
+			const pad = 26;
+			let x = 0;
+			let y = 0;
+			if (side === 0) {
+				x = Math.random() * width;
+				y = -pad;
+			} else if (side === 1) {
+				x = width + pad;
+				y = Math.random() * height;
+			} else if (side === 2) {
+				x = Math.random() * width;
+				y = height + pad;
+			} else {
+				x = -pad;
+				y = Math.random() * height;
+			}
+			enemies.push({
+				id: nextEnemyId++,
+				spec,
+				x,
+				y,
+				hp: spec.hp,
+				maxHp: spec.hp,
+				angle: Math.atan2(cy - y, cx - x),
+				wobble: Math.random() * Math.PI * 2,
+				hitFlash: 0,
+				age: 0,
+			});
+		}
+
+		function burst(x: number, y: number, color: string, count = 14) {
+			const total = reducedMotion ? Math.min(6, count) : count;
+			for (let i = 0; i < total; i++) {
+				const a = Math.random() * Math.PI * 2;
+				const spd = 45 + Math.random() * 170;
+				particles.push({
+					x,
+					y,
+					vx: Math.cos(a) * spd,
+					vy: Math.sin(a) * spd,
+					life: 0.35 + Math.random() * 0.35,
+					maxLife: 0.7,
+					size: 1.5 + Math.random() * 2.8,
+					color,
+				});
+			}
+		}
+
+		function addText(x: number, y: number, text: string, color: string) {
+			texts.push({ x, y, text, color, life: 0.85, maxLife: 0.85 });
+		}
+
+		function triggerShake(mag: number, dur = 0.18) {
+			if (reducedMotion) return;
+			shakeMag = Math.max(shakeMag, mag);
+			shakeTime = Math.max(shakeTime, dur);
+		}
+
+		function firePulse(x: number, y: number, isAttract = false) {
+			const pulseRadius = Math.max(54, Math.min(72, Math.min(width, height) * 0.13));
+			pulses.push({
+				x,
+				y,
+				r: 8,
+				maxR: pulseRadius,
+				alpha: 1,
+				color: '#2ee59d',
+				hitIds: new Set(),
+			});
+			beams.push({
+				x1: cx,
+				y1: cy,
+				x2: x,
+				y2: y,
+				alpha: 0.85,
+				color: '#2ee59d',
+			});
+			if (!isAttract) sfx.pulse();
+		}
+
+		function triggerEmp() {
+			if (mode !== 'playing' || emp < 100) return;
+			emp = 0;
+			const maxR = Math.hypot(width, height) * 0.68;
+			pulses.push({
+				x: cx,
+				y: cy,
+				r: coreRadius,
+				maxR,
+				alpha: 1,
+				color: '#53f0b3',
+				isEmp: true,
+				hitIds: new Set(),
+			});
+			flashColor = '#2ee59d';
+			flashAlpha = 0.22;
+			triggerShake(9, 0.3);
+			sfx.emp();
+			const cleared = enemies.length;
+			setLog(
+				`[WAF EMP] Purged ${cleared} active exploit${cleared === 1 ? '' : 's'} across perimeter!`,
+				'accent',
+			);
+			updateHud();
+		}
+
+		function getRank(s: number) {
+			if (s >= 12000) return 'ZERO-DAY LEGEND';
+			if (s >= 6500) return 'RED-TEAM OPERATOR';
+			if (s >= 3000) return 'APPSEC SPECIALIST';
+			if (s >= 1200) return 'JUNIOR PENTESTER';
+			return 'VIBE CODER';
+		}
+
+		function triggerCountdownBeat(step: number) {
+			const phase: 'green' | 'blue' | 'red' = step <= 3 ? 'red' : step <= 6 ? 'blue' : 'green';
+			countdownPhase = phase;
+
+			shellEl.classList.remove('is-green', 'is-blue', 'is-alarm', 'is-shaking');
+			alarmBanner.classList.remove('is-blue', 'is-red', 'is-go');
+			countNumEl.classList.remove('is-blue', 'is-red', 'is-go', 'is-slam');
+			void countNumEl.offsetWidth;
+
+			countNumEl.textContent = String(step);
+			countNumEl.classList.add('is-slam');
+			countSubEl.innerHTML = '<strong>CLICK / TAP</strong> EXPLOITS TO DEFEND YOUR MVP';
+
+			if (phase === 'green') {
+				shellEl.classList.add('is-green');
+				alarmBanner.textContent = 'PERIMETER SCANNING \u00B7 ATTACK DETECTED';
+				flashColor = '#2ee59d';
+				flashAlpha = 0.12;
+				pulses.push({
+					x: cx,
+					y: cy,
+					r: coreRadius,
+					maxR: Math.hypot(width, height) * 0.44,
+					alpha: 0.65,
+					color: '#2ee59d',
+					hitIds: new Set(),
+				});
+				setLog(`[SCAN] Incoming traffic spike detected — T-${step}s to perimeter contact.`, 'accent');
+			} else if (phase === 'blue') {
+				shellEl.classList.add('is-blue');
+				alarmBanner.classList.add('is-blue');
+				alarmBanner.textContent = 'WARNING \u00B7 EXPLOIT SWARM APPROACHING';
+				countNumEl.classList.add('is-blue');
+				flashColor = '#38d9ff';
+				flashAlpha = 0.2;
+				triggerShake(4, 0.16);
+				pulses.push({
+					x: cx,
+					y: cy,
+					r: coreRadius,
+					maxR: Math.hypot(width, height) * 0.48,
+					alpha: 0.78,
+					color: '#38d9ff',
+					hitIds: new Set(),
+				});
+				setLog(`[WARNING] Automated exploit swarm locking onto MVP — T-${step}s!`, 'warn');
+			} else {
+				shellEl.classList.add('is-alarm');
+				alarmVignette.classList.add('is-flash');
+				if (!reducedMotion) {
+					void shellEl.offsetWidth;
+					shellEl.classList.add('is-shaking');
+				}
+				alarmBanner.classList.add('is-red');
+				alarmBanner.textContent = '\u26A0 RED ALERT \u00B7 IMPACT IMMINENT';
+				countNumEl.classList.add('is-red');
+				flashColor = '#ff2a4b';
+				flashAlpha = 0.48;
+				triggerShake(11 + (4 - step) * 2, 0.32);
+				pulses.push({
+					x: cx,
+					y: cy,
+					r: coreRadius,
+					maxR: Math.hypot(width, height) * 0.54,
+					alpha: 0.92,
+					color: '#ff385c',
+					hitIds: new Set(),
+				});
+				setLog(`[RED ALERT] Exploit swarm hitting MVP in T-${step}s — get ready!`, 'danger');
+				const offTimer = window.setTimeout(() => {
+					alarmVignette.classList.remove('is-flash');
+				}, 340);
+				countdownTimers.push(offTimer);
+			}
+
+			sfx.alarm(step);
+		}
+
+		function clearCountdownTimers() {
+			for (const id of countdownTimers) window.clearTimeout(id);
+			countdownTimers = [];
+			shellEl.classList.remove('is-green', 'is-blue', 'is-alarm', 'is-shaking');
+			alarmVignette.classList.remove('is-flash');
+		}
+
+		function runCountdown() {
+			clearCountdownTimers();
+			mode = 'countdown';
+			enemies = [];
+			pulses = [];
+			beams = [];
+			particles = [];
+			texts = [];
+			startOverlay.classList.add('pd-hidden');
+			overOverlay.classList.add('pd-hidden');
+			liveHintEl.classList.add('pd-hidden');
+			countdownOverlay.classList.remove('pd-hidden');
+
+			const beatMs = 950;
+			for (let step = 10; step >= 1; step--) {
+				const delay = (10 - step) * beatMs;
+				if (delay === 0) {
+					triggerCountdownBeat(step);
+				} else {
+					countdownTimers.push(window.setTimeout(() => triggerCountdownBeat(step), delay));
+				}
+			}
+
+			countdownTimers.push(
+				window.setTimeout(() => {
+					shellEl.classList.remove('is-green', 'is-blue', 'is-alarm', 'is-shaking');
+					alarmVignette.classList.remove('is-flash');
+					alarmBanner.classList.remove('is-blue', 'is-red');
+					alarmBanner.classList.add('is-go');
+					alarmBanner.textContent = 'FIREWALL LIVE \u00B7 DEFEND NOW';
+					countNumEl.classList.remove('is-blue', 'is-red', 'is-slam');
+					void countNumEl.offsetWidth;
+					countNumEl.textContent = 'DEFEND!';
+					countNumEl.classList.add('is-go', 'is-slam');
+					flashColor = '#2ee59d';
+					flashAlpha = 0.28;
+					sfx.wave();
+				}, 10 * beatMs),
+			);
+			countdownTimers.push(window.setTimeout(() => startGame(), 10 * beatMs + 450));
+		}
+
+		function runIntroThenCountdown() {
+			clearCountdownTimers();
+			mode = 'intro';
+			startOverlay.classList.remove('pd-hidden');
+			countdownOverlay.classList.add('pd-hidden');
+			overOverlay.classList.add('pd-hidden');
+			liveHintEl.classList.add('pd-hidden');
+			setLog('Perimeter radar online. Initializing automated threat simulation...', 'accent');
+			countdownTimers.push(window.setTimeout(() => runCountdown(), 2600));
+		}
+
+		function startGame() {
+			clearCountdownTimers();
+			ensureAudio();
+			mode = 'playing';
+			score = 0;
+			wave = 1;
+			hp = 100;
+			emp = 25;
+			combo = 1;
+			maxCombo = 1;
+			comboTimer = 0;
+			patchedCount = 0;
+			shotsFired = 0;
+			waveKills = 0;
+			waveTarget = 9;
+			spawnTimer = 0.25;
+			enemies = [];
+			pulses = [];
+			beams = [];
+			particles = [];
+			texts = [];
+			startOverlay.classList.add('pd-hidden');
+			countdownOverlay.classList.add('pd-hidden');
+			overOverlay.classList.add('pd-hidden');
+			liveHintEl.classList.remove('pd-hidden');
+			shareNote.textContent = '';
+			setLog('[FIREWALL LIVE] Wave 01 initiated — click/tap exploits before they hit your MVP!', 'accent');
+			// Spawn 2 immediate threats so the action starts right away
+			spawnEnemy('sqli');
+			spawnEnemy('xss');
+			updateHud();
+		}
+
+		function endGame() {
+			mode = 'gameover';
+			if (score > best) {
+				best = Math.floor(score);
+				localStorage.setItem(BEST_KEY, String(best));
+			}
+			updateHud();
+			const rank = getRank(score);
+			elRank.textContent = `RANK: ${rank}`;
+			elFinalScore.textContent = Math.floor(score).toLocaleString();
+			elFinalWave.textContent = String(wave);
+			elFinalPatched.textContent = String(patchedCount);
+			elFinalCombo.textContent = `${maxCombo}x`;
+			overOverlay.classList.remove('pd-hidden');
+		}
+
+		function damageEnemy(enemy: Enemy, isEmp = false, isAttract = false) {
+			enemy.hp -= isEmp ? 99 : 1;
+			enemy.hitFlash = 0.14;
+			if (enemy.hp > 0) {
+				burst(enemy.x, enemy.y, enemy.spec.color, 6);
+				addText(enemy.x, enemy.y - 12, 'ARMOR HIT', '#38d9ff');
+				if (!isAttract) sfx.armor();
+				return false;
+			}
+			// Destroyed
+			burst(enemy.x, enemy.y, enemy.spec.color, 18);
+			if (!isAttract) {
+				comboTimer = 2.15;
+				const pts = enemy.spec.points * combo;
+				score += pts;
+				if (score > best) {
+					best = Math.floor(score);
+					localStorage.setItem(BEST_KEY, String(best));
+				}
+				patchedCount += 1;
+				waveKills += 1;
+				emp = Math.min(100, emp + (isEmp ? 0 : enemy.spec.empGain));
+				addText(enemy.x, enemy.y - 10, `+${pts}`, enemy.spec.color);
+				if (combo >= 2) {
+					addText(enemy.x, enemy.y - 26, `${combo}x COMBO`, '#f5b942');
+				}
+				combo = Math.min(8, combo + 1);
+				maxCombo = Math.max(maxCombo, combo);
+				if (!isEmp) {
+					sfx.hit(combo);
+					setLog(enemy.spec.patchLog, 'normal');
+				}
+				if (waveKills >= waveTarget) {
+					wave += 1;
+					waveKills = 0;
+					waveTarget = Math.floor(9 + wave * 4);
+					hp = Math.min(100, hp + 8);
+					addText(cx, cy - coreRadius - 18, `WAVE ${String(wave).padStart(2, '0')} // +8% UPTIME`, '#2ee59d');
+					setLog(`[WAVE ${String(wave).padStart(2, '0')}] Threat volume increasing — stay sharp.`, 'warn');
+					sfx.wave();
+				}
+				updateHud();
+			}
+			return true;
+		}
+
+		// --- Update Loop ---
+		function update(dt: number) {
+			radarAngle = (radarAngle + dt * (reducedMotion ? 0.35 : 0.95)) % (Math.PI * 2);
+
+			if (shakeTime > 0) shakeTime = Math.max(0, shakeTime - dt);
+			if (flashAlpha > 0) flashAlpha = Math.max(0, flashAlpha - dt * 1.4);
+
+			if (mode === 'playing') {
+				if (comboTimer > 0) {
+					comboTimer -= dt;
+					if (comboTimer <= 0 && combo > 1) {
+						combo = 1;
+						updateHud();
+					}
+				}
+				spawnTimer -= dt;
+				if (spawnTimer <= 0) {
+					spawnEnemy();
+					const baseInterval = Math.max(0.42, 1.38 - wave * 0.11);
+					spawnTimer = baseInterval * (0.78 + Math.random() * 0.45);
+				}
+			}
+
+			// Move enemies
+			const speedScale = 1 + (wave - 1) * 0.085;
+			for (let i = enemies.length - 1; i >= 0; i--) {
+				const e = enemies[i];
+				e.age += dt;
+				if (e.hitFlash > 0) e.hitFlash = Math.max(0, e.hitFlash - dt);
+
+				const dx = cx - e.x;
+				const dy = cy - e.y;
+				const dist = Math.hypot(dx, dy) || 1;
+				let dirAngle = Math.atan2(dy, dx);
+
+				if (e.spec.kind === 'xss') {
+					dirAngle += Math.sin(e.age * 7 + e.wobble) * 0.45;
+				} else if (e.spec.kind === 'prompt') {
+					dirAngle += 0.36;
+				}
+
+				const spd = e.spec.speed * speedScale;
+				e.x += Math.cos(dirAngle) * spd * dt;
+				e.y += Math.sin(dirAngle) * spd * dt;
+				e.angle = dirAngle;
+
+				// Core collision
+				if (dist <= coreRadius + e.spec.radius * 0.7) {
+					if (mode === 'playing') {
+						hp -= e.spec.damage;
+						combo = 1;
+						comboTimer = 0;
+						burst(e.x, e.y, '#ff6b7a', 20);
+						addText(cx, cy - coreRadius - 12, `-${e.spec.damage}% UPTIME`, '#ff6b7a');
+						flashColor = '#ff6b7a';
+						flashAlpha = 0.25;
+						triggerShake(8, 0.24);
+						sfx.breach();
+						setLog(e.spec.breachLog, 'danger');
+						enemies.splice(i, 1);
+						updateHud();
+						if (hp <= 0) {
+							endGame();
+							break;
+						}
+					} else {
+						enemies.splice(i, 1);
+					}
+				}
+			}
+
+			// Update pulses & check hits
+			for (let i = pulses.length - 1; i >= 0; i--) {
+				const p = pulses[i];
+				const expandRate = p.isEmp ? 760 : 340;
+				p.r += expandRate * dt;
+				p.alpha = Math.max(0, 1 - p.r / p.maxR);
+
+				if (mode === 'playing') {
+					for (let j = enemies.length - 1; j >= 0; j--) {
+						const e = enemies[j];
+						if (p.hitIds.has(e.id)) continue;
+						const d = Math.hypot(e.x - p.x, e.y - p.y);
+						if (d <= p.r + e.spec.radius) {
+							p.hitIds.add(e.id);
+							const killed = damageEnemy(e, Boolean(p.isEmp), false);
+							if (killed) enemies.splice(j, 1);
+						}
+					}
+				}
+
+				if (p.r >= p.maxR) pulses.splice(i, 1);
+			}
+
+			// Update beams
+			for (let i = beams.length - 1; i >= 0; i--) {
+				beams[i].alpha -= dt * 4.5;
+				if (beams[i].alpha <= 0) beams.splice(i, 1);
+			}
+
+			// Update particles
+			for (let i = particles.length - 1; i >= 0; i--) {
+				const pt = particles[i];
+				pt.x += pt.vx * dt;
+				pt.y += pt.vy * dt;
+				pt.vx *= 0.94;
+				pt.vy *= 0.94;
+				pt.life -= dt;
+				if (pt.life <= 0) particles.splice(i, 1);
+			}
+
+			// Update floating texts
+			for (let i = texts.length - 1; i >= 0; i--) {
+				const t = texts[i];
+				t.y -= 26 * dt;
+				t.life -= dt;
+				if (t.life <= 0) texts.splice(i, 1);
+			}
+		}
+
+		// --- Render Loop ---
+		function drawEnemy(e: Enemy) {
+			const c = ctx!;
+			c.save();
+			c.translate(e.x, e.y);
+
+			const color = e.hitFlash > 0 ? '#ffffff' : e.spec.color;
+			c.strokeStyle = color;
+			c.fillStyle = `${color}28`;
+			c.lineWidth = 2;
+			c.shadowColor = color;
+			c.shadowBlur = 12;
+
+			const r = e.spec.radius;
+			c.beginPath();
+			if (e.spec.kind === 'sqli') {
+				c.rotate(e.angle);
+				c.moveTo(r, 0);
+				c.lineTo(0, r * 0.72);
+				c.lineTo(-r, 0);
+				c.lineTo(0, -r * 0.72);
+				c.closePath();
+			} else if (e.spec.kind === 'xss') {
+				c.rotate(e.angle);
+				c.moveTo(r, 0);
+				c.lineTo(-r * 0.85, r * 0.8);
+				c.lineTo(-r * 0.85, -r * 0.8);
+				c.closePath();
+			} else if (e.spec.kind === 'prompt') {
+				c.arc(0, 0, r * 0.88, 0, Math.PI * 2);
+			} else if (e.spec.kind === 's3') {
+				c.rect(-r * 0.82, -r * 0.82, r * 1.64, r * 1.64);
+			} else {
+				const sides = e.spec.kind === 'rce' ? 8 : 6;
+				for (let s = 0; s < sides; s++) {
+					const a = (s / sides) * Math.PI * 2 + e.age * 1.5;
+					const px = Math.cos(a) * r;
+					const py = Math.sin(a) * r;
+					if (s === 0) c.moveTo(px, py);
+					else c.lineTo(px, py);
+				}
+				c.closePath();
+			}
+			c.fill();
+			c.stroke();
+
+			// HP pips for armored threats
+			if (e.maxHp > 1) {
+				c.shadowBlur = 0;
+				const pipW = 7;
+				const gap = 3;
+				const totalW = e.maxHp * pipW + (e.maxHp - 1) * gap;
+				for (let p = 0; p < e.maxHp; p++) {
+					c.fillStyle = p < e.hp ? color : 'rgba(255,255,255,0.16)';
+					c.fillRect(-totalW / 2 + p * (pipW + gap), r + 6, pipW, 3);
+				}
+			}
+
+			// Threat label
+			c.shadowBlur = 0;
+			c.font = '700 10px ui-monospace, SFMono-Regular, Menlo, monospace';
+			c.textAlign = 'center';
+			c.fillStyle = 'rgba(238, 242, 248, 0.9)';
+			c.fillText(e.spec.label, 0, -r - 6);
+
+			c.restore();
+		}
+
+		function render() {
+			const c = ctx!;
+			c.save();
+
+			if (shakeTime > 0) {
+				const sx = (Math.random() - 0.5) * shakeMag * 2;
+				const sy = (Math.random() - 0.5) * shakeMag * 2;
+				c.translate(sx, sy);
+			}
+
+			// Background
+			c.fillStyle = '#06090e';
+			c.fillRect(0, 0, width, height);
+
+			// Subtle coordinate grid
+			c.strokeStyle = 'rgba(46, 229, 157, 0.045)';
+			c.lineWidth = 1;
+			const grid = 44;
+			c.beginPath();
+			for (let x = cx % grid; x < width; x += grid) {
+				c.moveTo(x, 0);
+				c.lineTo(x, height);
+			}
+			for (let y = cy % grid; y < height; y += grid) {
+				c.moveTo(0, y);
+				c.lineTo(width, y);
+			}
+			c.stroke();
+
+			// Ambient nodes
+			for (const n of bgNodes) {
+				c.fillStyle = `rgba(46, 229, 157, ${n.a})`;
+				c.beginPath();
+				c.arc(n.x * width, n.y * height, n.r, 0, Math.PI * 2);
+				c.fill();
+			}
+
+			// Concentric radar rings
+			const maxRing = Math.hypot(width, height) * 0.48;
+			for (let r = 80; r < maxRing; r += 85) {
+				c.strokeStyle = 'rgba(46, 229, 157, 0.09)';
+				c.lineWidth = 1;
+				c.beginPath();
+				c.arc(cx, cy, r, 0, Math.PI * 2);
+				c.stroke();
+			}
+
+			// Radar sweep wedge
+			const sweepR = Math.hypot(width, height) * 0.55;
+			c.save();
+			c.translate(cx, cy);
+			c.rotate(radarAngle);
+			const grad = c.createLinearGradient(0, 0, sweepR, 0);
+			grad.addColorStop(0, 'rgba(46, 229, 157, 0.16)');
+			grad.addColorStop(1, 'rgba(46, 229, 157, 0)');
+			c.fillStyle = grad;
+			c.beginPath();
+			c.moveTo(0, 0);
+			c.arc(0, 0, sweepR, -0.26, 0);
+			c.closePath();
+			c.fill();
+
+			c.strokeStyle = 'rgba(46, 229, 157, 0.35)';
+			c.lineWidth = 1.5;
+			c.beginPath();
+			c.moveTo(0, 0);
+			c.lineTo(sweepR, 0);
+			c.stroke();
+			c.restore();
+
+			// Beams
+			for (const b of beams) {
+				c.save();
+				c.strokeStyle = `rgba(46, 229, 157, ${b.alpha})`;
+				c.lineWidth = 2;
+				c.shadowColor = b.color;
+				c.shadowBlur = 10;
+				c.beginPath();
+				c.moveTo(b.x1, b.y1);
+				c.lineTo(b.x2, b.y2);
+				c.stroke();
+				c.restore();
+			}
+
+			// Pulses
+			for (const p of pulses) {
+				c.save();
+				c.strokeStyle = p.color;
+				c.globalAlpha = p.alpha;
+				c.lineWidth = p.isEmp ? 4 : 2.5;
+				c.shadowColor = p.color;
+				c.shadowBlur = p.isEmp ? 22 : 12;
+				c.beginPath();
+				c.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+				c.stroke();
+
+				c.fillStyle = p.color;
+				c.globalAlpha = p.alpha * (p.isEmp ? 0.12 : 0.16);
+				c.fill();
+				c.restore();
+			}
+
+			// Server Core (Center)
+			const coreColor =
+				mode === 'countdown'
+					? countdownPhase === 'red'
+						? '#ff385c'
+						: countdownPhase === 'blue'
+							? '#38d9ff'
+							: '#2ee59d'
+					: hp > 55
+						? '#2ee59d'
+						: hp > 25
+							? '#f5b942'
+							: '#ff6b7a';
+			c.save();
+			c.translate(cx, cy);
+
+			// Outer rotating dashed ring
+			c.save();
+			c.rotate(-radarAngle * 0.65);
+			c.strokeStyle = `${coreColor}66`;
+			c.lineWidth = 2;
+			c.setLineDash([10, 8]);
+			c.beginPath();
+			c.arc(0, 0, coreRadius + 10, 0, Math.PI * 2);
+			c.stroke();
+			c.restore();
+
+			// Hexagon core
+			c.fillStyle = '#0d151d';
+			c.strokeStyle = coreColor;
+			c.lineWidth = 2.5;
+			c.shadowColor = coreColor;
+			c.shadowBlur = 18;
+			c.beginPath();
+			for (let s = 0; s < 6; s++) {
+				const a = (s / 6) * Math.PI * 2 - Math.PI / 6;
+				const px = Math.cos(a) * coreRadius;
+				const py = Math.sin(a) * coreRadius;
+				if (s === 0) c.moveTo(px, py);
+				else c.lineTo(px, py);
+			}
+			c.closePath();
+			c.fill();
+			c.stroke();
+
+			c.shadowBlur = 0;
+			c.fillStyle = '#eef2f8';
+			c.font = '700 11px ui-monospace, SFMono-Regular, Menlo, monospace';
+			c.textAlign = 'center';
+			c.textBaseline = 'middle';
+			c.fillText('MVP', 0, -5);
+			c.fillStyle = coreColor;
+			c.font = '700 9px ui-monospace, SFMono-Regular, Menlo, monospace';
+			c.fillText('SERVER', 0, 8);
+			c.restore();
+
+			// Enemies
+			for (const e of enemies) drawEnemy(e);
+
+			// Particles
+			for (const pt of particles) {
+				c.save();
+				c.globalAlpha = Math.max(0, pt.life / pt.maxLife);
+				c.fillStyle = pt.color;
+				c.beginPath();
+				c.arc(pt.x, pt.y, pt.size, 0, Math.PI * 2);
+				c.fill();
+				c.restore();
+			}
+
+			// Floating texts
+			for (const t of texts) {
+				c.save();
+				c.globalAlpha = Math.max(0, t.life / t.maxLife);
+				c.font = '700 12px ui-monospace, SFMono-Regular, Menlo, monospace';
+				c.textAlign = 'center';
+				c.fillStyle = t.color;
+				c.fillText(t.text, t.x, t.y);
+				c.restore();
+			}
+
+			// Screen flash
+			if (flashAlpha > 0) {
+				c.fillStyle = flashColor;
+				c.globalAlpha = flashAlpha;
+				c.fillRect(0, 0, width, height);
+			}
+
+			c.restore();
+		}
+
+		function loop(now: number) {
+			const dt = Math.min(0.05, (now - lastTime) / 1000);
+			lastTime = now;
+			update(dt);
+			render();
+			requestAnimationFrame(loop);
+		}
+
+		// --- Input Handlers ---
+		function handlePointer(ev: PointerEvent) {
+			ensureAudio();
+			if (mode !== 'playing') return;
+			const rect = canvas!.getBoundingClientRect();
+			const x = ev.clientX - rect.left;
+			const y = ev.clientY - rect.top;
+			firePulse(x, y, false);
+			shotsFired += 1;
+			if (shotsFired >= 2) {
+				liveHintEl.classList.add('pd-hidden');
+			}
+		}
+
+		canvas.addEventListener('pointerdown', handlePointer);
+		startBtn.addEventListener('click', startGame);
+		countdownOverlay.addEventListener('pointerdown', () => {
+			ensureAudio();
+		});
+		retryBtn.addEventListener('click', runCountdown);
+		elEmpBtn.addEventListener('click', triggerEmp);
+
+		elMuteBtn.addEventListener('click', () => {
+			muted = !muted;
+			elMuteBtn.setAttribute('aria-pressed', String(muted));
+			elMuteIcon.textContent = muted ? 'SFX OFF' : 'SFX ON';
+		});
+
+		shareBtn.addEventListener('click', async () => {
+			const rank = getRank(score);
+			const text = `🛡️ PACKET DEFENDER // rentahacker.com\nRank: ${rank} | Score: ${Math.floor(score).toLocaleString()} | Wave ${wave} | ${patchedCount} exploits patched`;
+			try {
+				await navigator.clipboard.writeText(text);
+				shareNote.textContent = 'Copied score card to clipboard — go flex on X/Slack!';
+			} catch {
+				shareNote.textContent = text;
+			}
+		});
+
+		window.addEventListener('keydown', (ev) => {
+			if (ev.code === 'Space' && mode === 'playing') {
+				ev.preventDefault();
+				triggerEmp();
+			} else if (ev.code === 'Enter' && mode !== 'playing') {
+				const active = document.activeElement;
+				if (!active || active === document.body) {
+					ev.preventDefault();
+					startGame();
+				}
+			}
+		});
+
+		window.addEventListener('resize', resize);
+		resize();
+		updateHud();
+		runIntroThenCountdown();
+		requestAnimationFrame(loop);
+	})();
+</script>
