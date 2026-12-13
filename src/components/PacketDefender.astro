@@ -24,7 +24,7 @@
 			</div>
 		</div>
 
-		<div class="pd-hud-right">
+		<div class="pd-hud-center">
 			<div class="pd-uptime" aria-label="Server uptime">
 				<div class="pd-uptime-head">
 					<span class="pd-stat-label">MVP UPTIME</span>
@@ -34,18 +34,9 @@
 					<div class="pd-bar-fill" id="pd-hp-bar" style="width: 100%"></div>
 				</div>
 			</div>
+		</div>
 
-			<button
-				type="button"
-				id="pd-emp-btn"
-				class="pd-emp-btn"
-				disabled
-				title="Trigger WAF EMP Shockwave (Spacebar)"
-			>
-				<span class="pd-emp-icon" aria-hidden="true">&#9889;</span>
-				<span id="pd-emp-label">EMP 0%</span>
-			</button>
-
+		<div class="pd-hud-right">
 			<button
 				type="button"
 				id="pd-mute-btn"
@@ -55,6 +46,16 @@
 				title="Toggle synth sound effects"
 			>
 				<span id="pd-mute-icon" aria-hidden="true">SFX ON</span>
+			</button>
+
+			<button
+				type="button"
+				id="pd-exit-btn"
+				class="pd-exit-btn"
+				aria-label="Exit full-page game view"
+				title="Exit game and return to page"
+			>
+				<span aria-hidden="true">&times;</span> EXIT GAME
 			</button>
 		</div>
 	</div>
@@ -79,9 +80,9 @@
 					drops to <code>0%</code>.
 				</p>
 				<div class="pd-controls-hint">
-					<span><strong>Click / Tap</strong> to fire patch pulse</span>
+					<span><strong>Click / Tap</strong> exploits to patch</span>
 					<span class="pd-dot" aria-hidden="true">&middot;</span>
-					<span><strong>Space</strong> for WAF EMP</span>
+					<span><strong>Hit MVP Core / Space</strong> for EMP</span>
 				</div>
 				<button type="button" id="pd-start-btn" class="btn btn-primary pd-cta">
 					&gt;_ DEPLOY FIREWALL NOW
@@ -195,11 +196,59 @@
 		animation: pd-cabinet-shake 0.34s cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
 	}
 
-	.pd-hud-top {
+	:global(body.pd-expanded) .pd-shell {
+		flex: 1;
+		min-height: 0;
 		display: flex;
-		flex-wrap: wrap;
+		flex-direction: column;
+		border-radius: 0;
+		border-left: 0;
+		border-right: 0;
+		border-bottom: 0;
+		box-shadow: none;
+	}
+
+	:global(body.pd-expanded) .pd-stage-wrap {
+		flex: 1;
+		min-height: 0;
+		max-height: none;
+		aspect-ratio: auto;
+	}
+
+	.pd-exit-btn {
+		display: none;
 		align-items: center;
-		justify-content: space-between;
+		gap: 0.35rem;
+		font-family: var(--font-mono);
+		font-size: 0.78rem;
+		font-weight: 800;
+		letter-spacing: 0.06em;
+		padding: 0.45rem 0.85rem;
+		border-radius: 8px;
+		border: 1px solid rgba(56, 217, 255, 0.58);
+		background: rgba(56, 217, 255, 0.16);
+		color: #c8f4ff;
+		cursor: pointer;
+		transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease, transform 0.15s ease, box-shadow 0.15s ease;
+	}
+
+	.pd-exit-btn:hover {
+		background: #38d9ff;
+		border-color: #38d9ff;
+		color: #031722;
+		box-shadow: 0 0 18px rgba(56, 217, 255, 0.5);
+		transform: translateY(-1px);
+	}
+
+	:global(body.pd-expanded) .pd-exit-btn,
+	.pd-exit-btn.is-visible {
+		display: inline-flex;
+	}
+
+	.pd-hud-top {
+		display: grid;
+		grid-template-columns: 1fr minmax(200px, 280px) 1fr;
+		align-items: center;
 		gap: 0.75rem 1.25rem;
 		padding: 0.85rem 1.15rem;
 		background: rgba(13, 18, 26, 0.92);
@@ -210,14 +259,21 @@
 	.pd-hud-group {
 		display: flex;
 		align-items: center;
-		gap: 1.25rem;
+		gap: 1.15rem;
 		flex-wrap: wrap;
+	}
+
+	.pd-hud-center {
+		display: flex;
+		justify-content: center;
+		width: 100%;
 	}
 
 	.pd-hud-right {
 		display: flex;
 		align-items: center;
-		gap: 0.75rem;
+		justify-content: flex-end;
+		gap: 0.65rem;
 		flex-wrap: wrap;
 	}
 
@@ -252,27 +308,29 @@
 	}
 
 	.pd-uptime {
-		min-width: 132px;
+		width: 100%;
+		max-width: 280px;
 	}
 
 	.pd-uptime-head {
 		display: flex;
 		justify-content: space-between;
 		align-items: baseline;
-		margin-bottom: 0.25rem;
+		margin-bottom: 0.3rem;
 	}
 
 	.pd-uptime-pct {
-		font-size: 0.78rem;
-		font-weight: 700;
+		font-size: 0.9rem;
+		font-weight: 800;
 		color: var(--accent);
 		font-variant-numeric: tabular-nums;
 	}
 
 	.pd-bar {
-		height: 7px;
+		height: 10px;
 		border-radius: 999px;
-		background: rgba(255, 255, 255, 0.08);
+		background: rgba(255, 255, 255, 0.1);
+		border: 1px solid rgba(255, 255, 255, 0.08);
 		overflow: hidden;
 	}
 
@@ -741,10 +799,19 @@
 			min-height: 330px;
 		}
 		.pd-hud-top {
+			grid-template-columns: 1fr;
 			padding: 0.75rem 0.85rem;
+			gap: 0.65rem;
+		}
+		.pd-hud-group,
+		.pd-hud-right {
+			justify-content: center;
 		}
 		.pd-hud-group {
 			gap: 0.9rem;
+		}
+		.pd-uptime {
+			max-width: 100%;
 		}
 		.pd-overlay-card {
 			padding: 1.35rem 1.1rem;
@@ -778,10 +845,9 @@
 		const elCombo = document.getElementById('pd-combo')!;
 		const elHpText = document.getElementById('pd-hp-text')!;
 		const elHpBar = document.getElementById('pd-hp-bar')!;
-		const elEmpBtn = document.getElementById('pd-emp-btn') as HTMLButtonElement;
-		const elEmpLabel = document.getElementById('pd-emp-label')!;
 		const elMuteBtn = document.getElementById('pd-mute-btn') as HTMLButtonElement;
 		const elMuteIcon = document.getElementById('pd-mute-icon')!;
+		const elExitBtn = document.getElementById('pd-exit-btn') as HTMLButtonElement;
 		const elLog = document.getElementById('pd-log')!;
 
 		// Overlays
@@ -863,6 +929,10 @@
 			emp() {
 				playTone(780, 55, 0.48, 'sawtooth', 0.12);
 				playTone(120, 38, 0.55, 'sine', 0.14);
+			},
+			empReady() {
+				playTone(520, 780, 0.12, 'triangle', 0.08);
+				setTimeout(() => playTone(780, 1040, 0.18, 'triangle', 0.09), 90);
 			},
 			wave() {
 				playTone(440, 660, 0.14, 'triangle', 0.08);
@@ -1104,11 +1174,6 @@
 				elHpBar.style.backgroundColor = 'var(--danger)';
 				elHpText.style.color = 'var(--danger)';
 			}
-
-			const empPct = Math.min(100, Math.floor(emp));
-			elEmpLabel.textContent = empPct >= 100 ? 'EMP READY' : `EMP ${empPct}%`;
-			elEmpBtn.disabled = mode !== 'playing' || empPct < 100;
-			elEmpBtn.classList.toggle('is-ready', mode === 'playing' && empPct >= 100);
 		}
 
 		function resize() {
@@ -1121,7 +1186,7 @@
 			ctx!.setTransform(dpr, 0, 0, dpr, 0, 0);
 			cx = width / 2;
 			cy = height / 2;
-			coreRadius = Math.max(28, Math.min(40, Math.min(width, height) * 0.085));
+			coreRadius = Math.max(40, Math.min(54, Math.min(width, height) * 0.1));
 		}
 
 		function pickThreatKind(): ThreatKind {
@@ -1362,6 +1427,7 @@
 			overOverlay.classList.add('pd-hidden');
 			liveHintEl.classList.add('pd-hidden');
 			countdownOverlay.classList.remove('pd-hidden');
+			elExitBtn.classList.add('is-visible');
 
 			const beatMs = 950;
 			for (let step = 10; step >= 1; step--) {
@@ -1392,9 +1458,28 @@
 			countdownTimers.push(window.setTimeout(() => startGame(), 10 * beatMs + 450));
 		}
 
+		function showIdleIntro() {
+			clearCountdownTimers();
+			setExpanded(false);
+			mode = 'intro';
+			enemies = [];
+			pulses = [];
+			beams = [];
+			particles = [];
+			texts = [];
+			elExitBtn.classList.remove('is-visible');
+			startOverlay.classList.remove('pd-hidden');
+			countdownOverlay.classList.add('pd-hidden');
+			overOverlay.classList.add('pd-hidden');
+			liveHintEl.classList.add('pd-hidden');
+			setLog('Perimeter radar standing by. Click DEPLOY FIREWALL NOW to play.', 'normal');
+			updateHud();
+		}
+
 		function runIntroThenCountdown() {
 			clearCountdownTimers();
 			mode = 'intro';
+			elExitBtn.classList.remove('is-visible');
 			startOverlay.classList.remove('pd-hidden');
 			countdownOverlay.classList.add('pd-hidden');
 			overOverlay.classList.add('pd-hidden');
@@ -1403,9 +1488,16 @@
 			countdownTimers.push(window.setTimeout(() => runCountdown(), 2600));
 		}
 
+		function setExpanded(expanded: boolean) {
+			document.body.classList.toggle('pd-expanded', expanded);
+			resize();
+			requestAnimationFrame(resize);
+		}
+
 		function startGame() {
 			clearCountdownTimers();
 			ensureAudio();
+			setExpanded(true);
 			mode = 'playing';
 			score = 0;
 			wave = 1;
@@ -1438,6 +1530,8 @@
 
 		function endGame() {
 			mode = 'gameover';
+			elExitBtn.classList.remove('is-visible');
+			setExpanded(false);
 			if (score > best) {
 				best = Math.floor(score);
 				localStorage.setItem(BEST_KEY, String(best));
@@ -1473,7 +1567,13 @@
 				}
 				patchedCount += 1;
 				waveKills += 1;
+				const wasEmpReady = emp >= 100;
 				emp = Math.min(100, emp + (isEmp ? 0 : enemy.spec.empGain));
+				if (!wasEmpReady && emp >= 100) {
+					sfx.empReady();
+					addText(cx, cy - coreRadius - 26, '\u26A1 EMP CHARGED — HIT CORE!', '#53f0b3');
+					setLog('[EMP READY] Click/tap the MVP SERVER core (or press Space) to purge all exploits!', 'accent');
+				}
 				addText(enemy.x, enemy.y - 10, `+${pts}`, enemy.spec.color);
 				if (combo >= 2) {
 					addText(enemy.x, enemy.y - 26, `${combo}x COMBO`, '#f5b942');
@@ -1789,6 +1889,9 @@
 			}
 
 			// Server Core (Center)
+			const empPct = Math.min(100, Math.floor(emp));
+			const empReady = mode === 'playing' && empPct >= 100;
+			const empPulse = empReady && !reducedMotion ? 0.5 + 0.5 * Math.sin(performance.now() * 0.009) : 0;
 			const coreColor =
 				mode === 'countdown'
 					? countdownPhase === 'red'
@@ -1796,31 +1899,90 @@
 						: countdownPhase === 'blue'
 							? '#38d9ff'
 							: '#2ee59d'
-					: hp > 55
-						? '#2ee59d'
-						: hp > 25
-							? '#f5b942'
-							: '#ff6b7a';
+					: empReady
+						? '#53f0b3'
+						: hp > 55
+							? '#2ee59d'
+							: hp > 25
+								? '#f5b942'
+								: '#ff6b7a';
+
 			c.save();
 			c.translate(cx, cy);
 
+			// Radiating energy shockwave rings & glowing aura when EMP is 100% charged
+			if (empReady) {
+				const tNow = performance.now() * 0.001;
+				// Soft glowing radial aura behind core
+				const auraR = coreRadius * (2.15 + empPulse * 0.45);
+				const aura = c.createRadialGradient(0, 0, coreRadius * 0.5, 0, 0, auraR);
+				aura.addColorStop(0, 'rgba(83, 240, 179, 0.34)');
+				aura.addColorStop(0.55, 'rgba(56, 217, 255, 0.12)');
+				aura.addColorStop(1, 'rgba(83, 240, 179, 0)');
+				c.fillStyle = aura;
+				c.beginPath();
+				c.arc(0, 0, auraR, 0, Math.PI * 2);
+				c.fill();
+
+				if (!reducedMotion) {
+					for (let w = 0; w < 2; w++) {
+						const phase = (tNow * 0.95 + w * 0.5) % 1;
+						const radR = coreRadius + 10 + phase * 76;
+						const radAlpha = (1 - phase) * 0.72;
+						c.save();
+						c.strokeStyle = w === 0 ? '#53f0b3' : '#38d9ff';
+						c.globalAlpha = radAlpha;
+						c.lineWidth = 2.8 * (1 - phase * 0.5);
+						c.shadowColor = '#53f0b3';
+						c.shadowBlur = 16;
+						c.beginPath();
+						c.arc(0, 0, radR, 0, Math.PI * 2);
+						c.stroke();
+						c.restore();
+					}
+				}
+			}
+
 			// Outer rotating dashed ring
 			c.save();
-			c.rotate(-radarAngle * 0.65);
-			c.strokeStyle = `${coreColor}66`;
-			c.lineWidth = 2;
+			c.rotate(-radarAngle * (empReady ? 1.5 : 0.65));
+			c.strokeStyle = empReady ? 'rgba(83, 240, 179, 0.9)' : `${coreColor}66`;
+			c.lineWidth = empReady ? 2.5 : 2;
 			c.setLineDash([10, 8]);
 			c.beginPath();
-			c.arc(0, 0, coreRadius + 10, 0, Math.PI * 2);
+			c.arc(0, 0, coreRadius + 14, 0, Math.PI * 2);
 			c.stroke();
 			c.restore();
 
-			// Hexagon core
-			c.fillStyle = '#0d151d';
+			// Circular EMP Charge Progress Ring around core
+			const empRingR = coreRadius + 7;
+			c.strokeStyle = 'rgba(255, 255, 255, 0.08)';
+			c.lineWidth = 3.5;
+			c.beginPath();
+			c.arc(0, 0, empRingR, 0, Math.PI * 2);
+			c.stroke();
+
+			if (empPct > 0) {
+				c.save();
+				c.strokeStyle = empReady ? '#53f0b3' : '#38d9ff';
+				c.lineWidth = empReady ? 5 : 3.5;
+				c.shadowColor = empReady ? '#53f0b3' : '#38d9ff';
+				c.shadowBlur = empReady ? 22 + empPulse * 14 : 10;
+				c.beginPath();
+				c.arc(0, 0, empRingR, -Math.PI / 2, -Math.PI / 2 + (empPct / 100) * Math.PI * 2);
+				c.stroke();
+				c.restore();
+			}
+
+			// Hexagon core (gentle breathing scale when EMP is ready)
+			const coreScale = empReady && !reducedMotion ? 1 + empPulse * 0.07 : 1;
+			c.save();
+			c.scale(coreScale, coreScale);
+			c.fillStyle = empReady ? '#103528' : '#0d151d';
 			c.strokeStyle = coreColor;
-			c.lineWidth = 2.5;
+			c.lineWidth = empReady ? 3.5 : 2.5;
 			c.shadowColor = coreColor;
-			c.shadowBlur = 18;
+			c.shadowBlur = empReady ? 28 + empPulse * 16 : 18;
 			c.beginPath();
 			for (let s = 0; s < 6; s++) {
 				const a = (s / 6) * Math.PI * 2 - Math.PI / 6;
@@ -1835,13 +1997,45 @@
 
 			c.shadowBlur = 0;
 			c.fillStyle = '#eef2f8';
-			c.font = '700 11px ui-monospace, SFMono-Regular, Menlo, monospace';
+			c.font = '700 10px ui-monospace, SFMono-Regular, Menlo, monospace';
 			c.textAlign = 'center';
 			c.textBaseline = 'middle';
-			c.fillText('MVP', 0, -5);
-			c.fillStyle = coreColor;
-			c.font = '700 9px ui-monospace, SFMono-Regular, Menlo, monospace';
-			c.fillText('SERVER', 0, 8);
+			c.fillText('MVP SERVER', 0, -10);
+
+			if (empReady) {
+				c.fillStyle = '#ffffff';
+				c.font = '900 11px ui-monospace, SFMono-Regular, Menlo, monospace';
+				c.fillText('\u26A1 HIT EMP!', 0, 8);
+			} else {
+				c.fillStyle = '#38d9ff';
+				c.font = '700 11px ui-monospace, SFMono-Regular, Menlo, monospace';
+				c.fillText(`\u26A1 EMP ${empPct}%`, 0, 8);
+			}
+			c.restore();
+
+			// Pulsing callout pill directly under the core while EMP is ready
+			if (empReady) {
+				const tagY = coreRadius + 30;
+				const tagText = '\u26A1 HIT CORE FOR EMP \u26A1';
+				c.save();
+				c.font = '800 10px ui-monospace, SFMono-Regular, Menlo, monospace';
+				const tw = c.measureText(tagText).width;
+				const padX = 10;
+				const boxW = tw + padX * 2;
+				const boxH = 20;
+				c.fillStyle = `rgba(46, 229, 157, ${0.82 + empPulse * 0.18})`;
+				c.shadowColor = '#2ee59d';
+				c.shadowBlur = 14;
+				c.beginPath();
+				c.roundRect(-boxW / 2, tagY - boxH / 2, boxW, boxH, 999);
+				c.fill();
+				c.shadowBlur = 0;
+				c.fillStyle = '#041911';
+				c.textAlign = 'center';
+				c.textBaseline = 'middle';
+				c.fillText(tagText, 0, tagY + 0.5);
+				c.restore();
+			}
 			c.restore();
 
 			// Enemies
@@ -1894,25 +2088,47 @@
 			const rect = canvas!.getBoundingClientRect();
 			const x = ev.clientX - rect.left;
 			const y = ev.clientY - rect.top;
+
+			// Tapping/clicking the MVP Server core deploys EMP when charged
+			const distToCore = Math.hypot(x - cx, y - cy);
+			if (distToCore <= coreRadius + 14 && emp >= 100) {
+				triggerEmp();
+				shotsFired += 1;
+				liveHintEl.classList.add('pd-hidden');
+				return;
+			}
+
 			firePulse(x, y, false);
 			shotsFired += 1;
-			if (shotsFired >= 2) {
+			if (shotsFired >= 1) {
 				liveHintEl.classList.add('pd-hidden');
 			}
 		}
 
 		canvas.addEventListener('pointerdown', handlePointer);
+		canvas.addEventListener('pointermove', (ev) => {
+			if (mode !== 'playing' || emp < 100) {
+				canvas.style.cursor = 'crosshair';
+				return;
+			}
+			const rect = canvas.getBoundingClientRect();
+			const d = Math.hypot(ev.clientX - rect.left - cx, ev.clientY - rect.top - cy);
+			canvas.style.cursor = d <= coreRadius + 14 ? 'pointer' : 'crosshair';
+		});
 		startBtn.addEventListener('click', startGame);
 		countdownOverlay.addEventListener('pointerdown', () => {
 			ensureAudio();
 		});
 		retryBtn.addEventListener('click', runCountdown);
-		elEmpBtn.addEventListener('click', triggerEmp);
 
 		elMuteBtn.addEventListener('click', () => {
 			muted = !muted;
 			elMuteBtn.setAttribute('aria-pressed', String(muted));
 			elMuteIcon.textContent = muted ? 'SFX OFF' : 'SFX ON';
+		});
+
+		elExitBtn.addEventListener('click', () => {
+			showIdleIntro();
 		});
 
 		shareBtn.addEventListener('click', async () => {
@@ -1940,6 +2156,11 @@
 		});
 
 		window.addEventListener('resize', resize);
+		const stageWrap = canvas.parentElement;
+		if (stageWrap && 'ResizeObserver' in window) {
+			const ro = new ResizeObserver(() => resize());
+			ro.observe(stageWrap);
+		}
 		resize();
 		updateHud();
 		runIntroThenCountdown();

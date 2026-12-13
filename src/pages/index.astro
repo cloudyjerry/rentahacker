@@ -21,9 +21,56 @@ const year = new Date().getFullYear();
 			}
 
 			.topbar {
+				position: sticky;
+				top: 0;
+				z-index: 30;
+				flex-shrink: 0;
 				border-bottom: 1px solid var(--border);
-				background: rgba(9, 11, 15, 0.85);
+				background: rgba(9, 11, 15, 0.9);
 				backdrop-filter: blur(12px);
+			}
+
+			:global(body.pd-expanded) {
+				height: 100dvh;
+				overflow: hidden;
+			}
+
+			.hero-collapse {
+				display: grid;
+				grid-template-rows: 1fr;
+				opacity: 1;
+				transform: translateY(0);
+				transition:
+					grid-template-rows 0.42s cubic-bezier(0.22, 1, 0.36, 1),
+					opacity 0.3s ease,
+					transform 0.42s cubic-bezier(0.22, 1, 0.36, 1);
+			}
+
+			.hero-collapse > .hero {
+				overflow: hidden;
+			}
+
+			:global(body.pd-expanded) .hero-collapse {
+				grid-template-rows: 0fr;
+				opacity: 0;
+				transform: translateY(-16px);
+				pointer-events: none;
+			}
+
+			:global(body.pd-expanded) .site-footer {
+				max-height: 0;
+				padding-top: 0;
+				padding-bottom: 0;
+				opacity: 0;
+				border-top-color: transparent;
+				pointer-events: none;
+			}
+
+			:global(body.pd-expanded) main {
+				max-width: none;
+				padding: 0;
+				gap: 0;
+				min-height: 0;
 			}
 
 			.topbar-inner {
@@ -90,6 +137,9 @@ const year = new Date().getFullYear();
 				display: flex;
 				flex-direction: column;
 				gap: 1.75rem;
+				transition:
+					padding 0.42s cubic-bezier(0.22, 1, 0.36, 1),
+					gap 0.42s cubic-bezier(0.22, 1, 0.36, 1);
 			}
 
 			.hero {
@@ -114,10 +164,18 @@ const year = new Date().getFullYear();
 			.site-footer {
 				border-top: 1px solid var(--border);
 				padding: 1.25rem;
+				max-height: 80px;
+				overflow: hidden;
 				text-align: center;
 				font-family: var(--font-mono);
 				font-size: 0.78rem;
 				color: var(--text-subtle);
+				opacity: 1;
+				transition:
+					max-height 0.38s cubic-bezier(0.22, 1, 0.36, 1),
+					padding 0.38s cubic-bezier(0.22, 1, 0.36, 1),
+					opacity 0.28s ease,
+					border-color 0.28s ease;
 			}
 
 			@keyframes blink {
@@ -135,6 +193,11 @@ const year = new Date().getFullYear();
 			@media (prefers-reduced-motion: reduce) {
 				.status-dot {
 					animation: none;
+				}
+				.hero-collapse,
+				.site-footer,
+				main {
+					transition: none;
 				}
 			}
 
@@ -165,12 +228,14 @@ const year = new Date().getFullYear();
 		</header>
 
 		<main>
-			<div class="hero">
-				<h1>
-					On-demand ethical hacking for <span class="hero-accent">vibe-coded apps</span> &amp;
-					<span class="hero-accent">AI agents</span> — fast security audits and prompt-injection
-					red-teaming for teams shipping at AI speed.
-				</h1>
+			<div class="hero-collapse">
+				<div class="hero">
+					<h1>
+						On-demand ethical hacking for <span class="hero-accent">vibe-coded apps</span> &amp;
+						<span class="hero-accent">AI agents</span> — fast security audits and prompt-injection
+						red-teaming for teams shipping at AI speed.
+					</h1>
+				</div>
 			</div>
 
 			<PacketDefender />
